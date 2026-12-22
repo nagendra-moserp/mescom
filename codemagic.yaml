@@ -5,6 +5,7 @@ workflows:
     max_build_duration: 60
     environment:
       node: 18.20.4
+      ruby: 2.7.5
       xcode: latest
       cocoapods: default
     scripts:

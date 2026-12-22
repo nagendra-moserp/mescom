@@ -2,6 +2,15 @@ name: Build iOS IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type (unsigned for Sideloadly/local testing, or signed with Apple secrets)'
+        required: true
+        default: 'unsigned'
+        type: choice
+        options:
+          - unsigned
+          - signed
 
 jobs:
   build-ipa:
@@ -25,7 +34,27 @@ jobs:
           cd ios
           pod install
 
+      - name: Build unsigned IPA (for Sideloadly / local testing)
+        if: ${{ inputs.build_type == 'unsigned' }}
+        run: |
+          xcodebuild \
+            -workspace ios/Nanna_MESCOM.xcworkspace \
+            -scheme Nanna_MESCOM \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/export"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Nanna_MESCOM.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -r "$RUNNER_TEMP/export/Nanna_MESCOM-unsigned.ipa" Payload
+
       - name: Import Apple Signing Certificate & Provisioning Profile
+        if: ${{ inputs.build_type == 'signed' }}
         env:
           IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
@@ -37,13 +66,15 @@ jobs:
           security unlock-keychain -p "" "$KEYCHAIN_PATH"
 
           echo "$IOS_CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$IOS_CERTIFICATE_BASE64" >/dev/null 2>&1 || true
           security import "$RUNNER_TEMP/cert.p12" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
           security list-keychain -d user -s "$KEYCHAIN_PATH"
 
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           echo "$IOS_PROVISION_PROFILE_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/profile.mobileprovision
 
-      - name: Archive iOS app
+      - name: Archive iOS app (signed)
+        if: ${{ inputs.build_type == 'signed' }}
         run: |
           xcodebuild \
             -workspace ios/Nanna_MESCOM.xcworkspace \
@@ -53,7 +84,8 @@ jobs:
             -archivePath "$RUNNER_TEMP/Nanna_MESCOM.xcarchive" \
             archive
 
-      - name: Create ExportOptions.plist
+      - name: Create ExportOptions.plist & Export IPA (signed)
+        if: ${{ inputs.build_type == 'signed' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           PROVISION_PROFILE_NAME: ${{ secrets.PROVISION_PROFILE_NAME }}
@@ -78,8 +110,6 @@ jobs:
           </plist>
           EOF
 
-      - name: Export IPA
-        run: |
           xcodebuild \
             -exportArchive \
             -archivePath "$RUNNER_TEMP/Nanna_MESCOM.xcarchive" \

@@ -1,0 +1,40 @@
+{
+    "expo": {
+        "name": "Nanna MESCOM",
+        "slug": "com_mescom_mobileapp_dev_29",
+        "version": "2.0.2",
+        "orientation": "portrait",
+        "icon": "./src/assets/images/icon.png",
+        "platforms": [
+            "ios",
+            "android",
+            "web"
+        ],
+        "scheme": "mescom",
+        "userInterfaceStyle": "automatic",
+        "splash": {
+            "image": "./src/assets/images/splash720px1280px.png",
+            "resizeMode": "contain",
+            "backgroundColor": "#fff"
+        },
+        "updates": {
+            "fallbackToCacheTimeout": 0
+        },
+        "web": {
+            "favicon": "./src/assets/images/favicon.png"
+        },
+        "android": {
+            "package": "com.mescom.mobileapp.android",
+            "config": {
+                "googleMaps": {
+                    "apiKey": "AIzaSyASjUV1RIhTPTnV2C8e0EWg4j8riXjB9Pc"
+                }
+            },
+            "enableDangerousExperimentalLeanBuilds": true,
+            "versionCode": 47,
+            "permissions": [
+                "ACCESS_FINE_LOCATION"
+            ]
+        }
+    }
+}

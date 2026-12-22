@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "485396515484",
+    "project_id": "nanna-mescom",
+    "storage_bucket": "nanna-mescom.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:485396515484:android:c67b4ef7f7904427113b59",
+        "android_client_info": {
+          "package_name": "com.mescom.mobileapp.android"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "485396515484-um1f1dm32lca7rmvlmge33majb87jj3j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnWR9w4pUDpdpesJhi9iA8PtssIax_yOU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "485396515484-um1f1dm32lca7rmvlmge33majb87jj3j.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -14,7 +14,7 @@ on:
 
 jobs:
   build-ipa:
-    runs-on: macos-13
+    runs-on: macos-14
 
     steps:
       - name: Checkout repository
@@ -36,8 +36,10 @@ jobs:
 
       - name: Install CocoaPods
         run: |
+          gem install bundler -v 2.3.26 || true
+          bundle install
           cd ios
-          pod install
+          bundle exec pod install
 
       - name: Build unsigned IPA (for Sideloadly / local testing)
         if: ${{ inputs.build_type == 'unsigned' }}

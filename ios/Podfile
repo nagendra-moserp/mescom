@@ -1,5 +1,5 @@
 # Compatibility shim for Ruby 3.2+ where File.exists? was removed
-class File
+class ::File
   class << self
     alias_method :exists?, :exist? unless method_defined?(:exists?)
   end

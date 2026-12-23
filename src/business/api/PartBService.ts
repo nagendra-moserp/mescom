@@ -20,6 +20,7 @@ export class PartBService extends BaseService {
     latitude?: number;
     longitude?: number;
     client_timestamp?: string;
+    client_action_id?: string;
     remarks?: string;
     photo_base64?: string;
   }) {

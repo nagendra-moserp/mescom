@@ -283,7 +283,7 @@ export class CreateComplaintScreen extends BaseScreenComponentOnMount<screenData
                 marginBottom: 6,
               }}>
               <Text type="B" style={{color: ColorTheme.BLUE, fontSize: 13}}>
-                Complaint Location (Google Maps)
+                {Geti18Name('PartB.ComplaintLocationMap')}
               </Text>
               <Text
                 style={{
@@ -306,9 +306,7 @@ export class CreateComplaintScreen extends BaseScreenComponentOnMount<screenData
               }}>
               <MapView
                 ref={ref => (this.mapRef = ref)}
-                provider={
-                  Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined
-                }
+                provider={PROVIDER_GOOGLE}
                 style={{flex: 1}}
                 initialRegion={{
                   latitude: Number(

@@ -232,7 +232,7 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
                 {total}
               </Text>
               <Text type="T" style={styles.kpiLabel}>
-                Total
+                {Geti18Name('PartB.Total')}
               </Text>
             </ShadowView>
             <ShadowView style={styles.kpiCard}>
@@ -240,7 +240,7 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
                 {openCount}
               </Text>
               <Text type="T" style={styles.kpiLabel}>
-                Open
+                {Geti18Name('PartB.Open')}
               </Text>
             </ShadowView>
             <ShadowView style={styles.kpiCard}>
@@ -248,7 +248,7 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
                 {escalatedCount}
               </Text>
               <Text type="T" style={styles.kpiLabel}>
-                Escalated
+                {Geti18Name('PartB.Escalated')}
               </Text>
             </ShadowView>
             <ShadowView style={styles.kpiCard}>
@@ -256,14 +256,14 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
                 {closedCount}
               </Text>
               <Text type="T" style={styles.kpiLabel}>
-                Closed
+                {Geti18Name('PartB.Closed')}
               </Text>
             </ShadowView>
           </View>
 
           <ShadowView style={styles.sectionCard}>
             <Text type="H" style={styles.sectionTitle}>
-              Status Breakdown
+              {Geti18Name('PartB.StatusBreakdown')}
             </Text>
             {statusBreakdown.length === 0 ? (
               <Text type="T" style={styles.muted}>
@@ -301,7 +301,7 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
 
           <ShadowView style={styles.sectionCard}>
             <Text type="H" style={styles.sectionTitle}>
-              Category Breakdown
+              {Geti18Name('PartB.CategoryBreakdown')}
             </Text>
             {categoryBreakdown.length === 0 ? (
               <Text type="T" style={styles.muted}>
@@ -323,7 +323,7 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
 
           <ShadowView style={styles.sectionCard}>
             <Text type="H" style={styles.sectionTitle}>
-              Powerman Workload
+              {Geti18Name('PartB.PowermanWorkload')}
             </Text>
             {powermen.length === 0 ? (
               <Text type="T" style={styles.muted}>

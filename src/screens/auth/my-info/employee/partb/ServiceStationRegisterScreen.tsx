@@ -410,7 +410,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
                 alignItems: 'center',
               }}>
               <Text type="B" style={{color: ColorTheme.AUTH_BLUE, fontSize: 12}}>
-                Consumer GPS Preview ({locationSource})
+                {Geti18Name('PartB.ConsumerGpsPreview')} ({locationSource})
               </Text>
               <TouchableOpacity onPress={this.onUseCurrentGps}>
                 <Text
@@ -431,9 +431,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
                 marginTop: 6,
               }}>
               <MapView
-                provider={
-                  Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined
-                }
+                provider={PROVIDER_GOOGLE}
                 style={{flex: 1}}
                 region={{
                   latitude,
@@ -469,7 +467,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
             disabled={this.state.inProgress}
             inProgress={this.state.inProgress}
             style={{backgroundColor: ColorTheme.AUTH_BLUE, width: '100%'}}
-            text="Register & Push to SAMPARK"
+            text={Geti18Name('PartB.RegisterPushSampark')}
             onPress={this.onSubmit}
           />
 
@@ -482,7 +480,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
                 borderColor: ColorTheme.GREEN,
               }}>
               <Text style={{color: ColorTheme.GREEN, fontWeight: 'bold'}}>
-                ✓ Pushed to SAMPARK Central CCC
+                ✓ {Geti18Name('PartB.PushedSampark')}
               </Text>
               <Text style={{color: ColorTheme.BLACK, marginTop: 4}}>
                 App ID: {lastResult.complaint_id}

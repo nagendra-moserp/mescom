@@ -178,9 +178,7 @@ export class ComplaintLifecycleDetailScreen extends BaseScreenComponentOnMount<s
                   marginVertical: 8,
                 }}>
                 <MapView
-                  provider={
-                    Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined
-                  }
+                  provider={PROVIDER_GOOGLE}
                   style={{flex: 1}}
                   region={{
                     latitude: lat,

@@ -14,6 +14,7 @@ install! 'cocoapods', :deterministic_uuids => false
 pod 'Firebase', :modular_headers => true
 pod 'FirebaseCore', :modular_headers => true
 pod 'GoogleUtilities', :modular_headers => true
+pod 'react-native-google-maps', :path => '../node_modules/react-native-maps'
 $RNFirebaseAsStaticFramework = true
 
 target 'Nanna_MESCOM' do

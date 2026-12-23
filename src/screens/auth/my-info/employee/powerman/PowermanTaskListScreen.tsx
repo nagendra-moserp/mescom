@@ -127,6 +127,9 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
       }
       this.setState({inProgress: true});
       try {
+        const clientActionId = `${item.ccccomplaintid}_${action}_${Date.now()}_${Math.random()
+          .toString(36)
+          .slice(2, 7)}`;
         const res: any = await this.partBService.executePowermanAction({
           staff_mobileno: mobile,
           ccccomplaintid: item.ccccomplaintid,
@@ -134,6 +137,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
           latitude: lat,
           longitude: lng,
           client_timestamp: new Date().toISOString(),
+          client_action_id: clientActionId,
         });
         this.setState({inProgress: false});
         if (!res) {
@@ -246,7 +250,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
           contentContainerStyle={{padding: 10, paddingBottom: 80}}
           ListEmptyComponent={
             <ShadowView style={{padding: 20, alignItems: 'center'}}>
-              <Text>No assigned complaints currently.</Text>
+              <Text>{Geti18Name('PartB.NoAssignedTasks')}</Text>
             </ShadowView>
           }
           renderItem={({item}) => (
@@ -376,7 +380,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
                       fontWeight: 'bold',
                       fontSize: 12,
                     }}>
-                    Accept Task
+                    {Geti18Name('PartB.AcceptTask')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -419,7 +423,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
                       fontWeight: 'bold',
                       fontSize: 12,
                     }}>
-                    Start Work
+                    {Geti18Name('PartB.StartWork')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -444,7 +448,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
                       fontWeight: 'bold',
                       fontSize: 12,
                     }}>
-                    Details
+                    {Geti18Name('PartB.Details')}
                   </Text>
                 </TouchableOpacity>
               </View>

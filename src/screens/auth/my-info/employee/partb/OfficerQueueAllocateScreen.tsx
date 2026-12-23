@@ -369,7 +369,7 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
           ListEmptyComponent={
             <ShadowView style={{padding: 20, alignItems: 'center'}}>
               <Text style={{color: ColorTheme.GRAY_DARK}}>
-                No complaints match the selected filters.
+                {Geti18Name('PartB.NoMatchingQueue')}
               </Text>
             </ShadowView>
           }

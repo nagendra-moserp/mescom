@@ -238,7 +238,7 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
               this.mapRef = ref;
             }}
             style={StyleSheet.absoluteFillObject}
-            provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+            provider={PROVIDER_GOOGLE}
             initialRegion={initialRegion}>
             {mapped.map(({item, coords}) => (
               <Marker

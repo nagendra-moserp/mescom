@@ -216,7 +216,7 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
       <SafeAreaView style={{flex: 1, backgroundColor: '#f5f8fb'}}>
         <View style={{padding: 10}}>
           <LabelTextInputRef
-            label="Search Complaint No. / SAKALA GSC / Phone / Name"
+            label={Geti18Name('PartB.SearchQueryLabel')}
             value={this.state.data.searchQuery}
             onChangeText={searchQuery => this.updateStateData({searchQuery})}
           />
@@ -250,8 +250,8 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
                     fontWeight: 'bold',
                   }}>
                   {selectedIds.length === results.length
-                    ? 'Clear All'
-                    : 'Select All'}
+                    ? Geti18Name('PartB.ClearAll')
+                    : Geti18Name('PartB.SelectAll')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -270,7 +270,7 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
           ListEmptyComponent={
             <ShadowView style={{padding: 20, alignItems: 'center'}}>
               <Text style={{color: ColorTheme.GRAY_DARK}}>
-                No matching complaints found within your role scope.
+                {Geti18Name('PartB.NoMatchingSearch')}
               </Text>
             </ShadowView>
           }

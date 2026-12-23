@@ -140,7 +140,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
     return (
       <React.Fragment>
         <HeaderComponent
-          leftHeader="Powerman Home"
+          leftHeader={Geti18Name('PartB.PowermanHome')}
           navigation={this.props.navigation}
         />
         <SafeAreaView style={{flex: 1, backgroundColor: '#f5f8fb'}}>
@@ -161,7 +161,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
               }}>
               <Text
                 style={{color: '#b8e6ff', fontSize: 11, fontWeight: 'bold'}}>
-                POWERMAN · VIEW-ONLY + GPS CHECK-IN
+                {Geti18Name('PartB.PowermanBanner')}
               </Text>
               <Text
                 type="H"
@@ -182,7 +182,8 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
                   borderTopColor: 'rgba(255,255,255,0.2)',
                 }}>
                 <Text style={{color: '#ffffff', fontSize: 12}}>
-                  Offline Queue: {offlinePendingCount} pending
+                  {Geti18Name('PartB.OfflineQueue')}: {offlinePendingCount}{' '}
+                  {Geti18Name('PartB.Pending')}
                 </Text>
                 <TouchableOpacity onPress={() => this.onSyncOffline(false)}>
                   <Text
@@ -192,7 +193,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
                       fontWeight: 'bold',
                       textDecorationLine: 'underline',
                     }}>
-                    Sync Now
+                    {Geti18Name('PartB.SyncNow')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -206,7 +207,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
               }}>
               <ShadowView style={{flex: 1, padding: 12, marginRight: 6}}>
                 <Text type="B" style={{color: ColorTheme.AUTH_BLUE}}>
-                  Assigned
+                  {Geti18Name('PartB.Assigned')}
                 </Text>
                 <Text
                   style={{
@@ -220,7 +221,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
               </ShadowView>
               <ShadowView style={{flex: 1, padding: 12, marginHorizontal: 3}}>
                 <Text type="B" style={{color: ColorTheme.RED}}>
-                  Pending Accept
+                  {Geti18Name('PartB.PendingAccept')}
                 </Text>
                 <Text
                   style={{
@@ -234,7 +235,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
               </ShadowView>
               <ShadowView style={{flex: 1, padding: 12, marginLeft: 6}}>
                 <Text type="B" style={{color: ColorTheme.ORANGE}}>
-                  In Progress
+                  {Geti18Name('PartB.InProgress')}
                 </Text>
                 <Text
                   style={{
@@ -291,7 +292,7 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
                       backgroundColor: ColorTheme.AUTH_BLUE,
                     }}
                     textStyle={{fontSize: 13}}
-                    text="Details & GPS"
+                    text={Geti18Name('PartB.DetailsAndGps')}
                     onPress={() =>
                       this.props.navigation.navigate(
                         'ComplaintLifecycleDetailScreen',

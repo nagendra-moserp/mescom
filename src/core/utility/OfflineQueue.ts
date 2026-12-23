@@ -5,6 +5,7 @@ const OFFLINE_QUEUE_KEY = 'partb_offline_powerman_queue_v1';
 
 export interface OfflinePowermanAction {
   id: string;
+  client_action_id: string;
   staff_mobileno: string;
   ccccomplaintid: string;
   action: 'ACCEPT' | 'START' | 'CHECKIN';
@@ -12,15 +13,20 @@ export interface OfflinePowermanAction {
   longitude?: number;
   client_timestamp: string;
   remarks?: string;
+  photo_base64?: string;
 }
 
 export async function enqueueOfflineAction(
-  item: Omit<OfflinePowermanAction, 'id' | 'client_timestamp'>,
+  item: Omit<OfflinePowermanAction, 'id' | 'client_timestamp' | 'client_action_id'>,
 ): Promise<OfflinePowermanAction[]> {
   const existing = await getOfflineQueue();
+  const actionId = `${item.ccccomplaintid}_${item.action}_${Date.now()}_${Math.random()
+    .toString(36)
+    .slice(2, 7)}`;
   const entry: OfflinePowermanAction = {
     ...item,
-    id: `${item.ccccomplaintid}_${item.action}_${Date.now()}`,
+    id: actionId,
+    client_action_id: actionId,
     client_timestamp: new Date().toISOString(),
   };
   const updated = [...existing, entry];

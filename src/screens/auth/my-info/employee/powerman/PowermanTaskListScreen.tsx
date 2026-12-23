@@ -354,6 +354,14 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
                       (item.current_state || '').toUpperCase() === 'ALLOCATED'
                         ? ColorTheme.AUTH_BLUE
                         : ColorTheme.GRAY_LIGHT,
+                    backgroundColor:
+                      (item.current_state || '').toUpperCase() === 'ALLOCATED'
+                        ? '#ffffff'
+                        : '#f1f5f9',
+                    opacity:
+                      (item.current_state || '').toUpperCase() === 'ALLOCATED'
+                        ? 1
+                        : 0.55,
                     borderRadius: 6,
                     paddingVertical: 6,
                     alignItems: 'center',
@@ -386,6 +394,16 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
                     )
                       ? ColorTheme.ORANGE
                       : ColorTheme.GRAY_LIGHT,
+                    backgroundColor: ['ALLOCATED', 'ACCEPTED'].includes(
+                      (item.current_state || '').toUpperCase(),
+                    )
+                      ? '#ffffff'
+                      : '#f1f5f9',
+                    opacity: ['ALLOCATED', 'ACCEPTED'].includes(
+                      (item.current_state || '').toUpperCase(),
+                    )
+                      ? 1
+                      : 0.55,
                     borderRadius: 6,
                     paddingVertical: 6,
                     alignItems: 'center',

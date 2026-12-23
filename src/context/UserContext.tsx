@@ -31,6 +31,7 @@ const DEFAULT_ROLE_ACTIVITIES: Record<string, PartBActivityCode[]> = {
     'GPS_CHECKIN',
     'VIEW_MAP',
     'SEARCH_COMPLAINT',
+    'FETCH_REPORTS',
   ],
   SECTION_OFFICER: [
     'REGISTER_COMPLAINT',
@@ -40,6 +41,7 @@ const DEFAULT_ROLE_ACTIVITIES: Record<string, PartBActivityCode[]> = {
     'BULK_UPDATE',
     'VIEW_MAP',
     'SEARCH_COMPLAINT',
+    'FETCH_REPORTS',
   ],
   MESCOM_OFFICER: [
     'VIEW_COMPLAINTS',
@@ -48,6 +50,7 @@ const DEFAULT_ROLE_ACTIVITIES: Record<string, PartBActivityCode[]> = {
     'BULK_UPDATE',
     'VIEW_MAP',
     'SEARCH_COMPLAINT',
+    'FETCH_REPORTS',
   ],
   ADMIN: [
     'REGISTER_COMPLAINT',

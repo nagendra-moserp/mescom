@@ -5,7 +5,9 @@ import {
   RefreshControl,
   SafeAreaView,
 } from 'react-native';
-import UserContext from '../../../../../context/UserContext';
+import UserContext, {
+  hasActivityPermission,
+} from '../../../../../context/UserContext';
 import {ScreenDataModel} from '../../../../../core/models/BaseScreenModel';
 import {BaseScreenComponentOnMount} from '../../../../../core/components/base-screen/BaseScreenComponentOnMount';
 import {ComplaintService} from '../../../../../business/api/ComplaintService';
@@ -425,37 +427,44 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
                   justifyContent: 'space-between',
                   marginTop: 8,
                 }}>
-                <TouchableOpacityButton
-                  style={{
-                    flex: 1,
-                    backgroundColor: ColorTheme.AUTH_BLUE,
-                    height: 36,
-                    marginRight: 4,
-                  }}
-                  textStyle={{fontSize: 12}}
-                  text={
-                    item.assigned_powerman_name ? 'Reallocate' : 'Allocate'
-                  }
-                  onPress={() => {
-                    this.fetchWorkload();
-                    this.updateStateData({
-                      allocateModalVisible: true,
-                      selectedComplaint: item,
-                      isReallocate: Boolean(item.assigned_powerman_name),
-                      selectedPowermanId: powermen[0]?.staff_id,
-                      remarks: '',
-                    });
-                  }}
-                />
+                {hasActivityPermission(
+                  this.context.user,
+                  'ALLOCATE_COMPLAINT',
+                ) && (
+                  <TouchableOpacityButton
+                    style={{
+                      flex: 1,
+                      backgroundColor: ColorTheme.AUTH_BLUE,
+                      minHeight: 36,
+                      paddingHorizontal: 4,
+                      marginRight: 4,
+                    }}
+                    textStyle={{fontSize: 11}}
+                    text={
+                      item.assigned_powerman_name ? 'Reallocate' : 'Allocate'
+                    }
+                    onPress={() => {
+                      this.fetchWorkload();
+                      this.updateStateData({
+                        allocateModalVisible: true,
+                        selectedComplaint: item,
+                        isReallocate: Boolean(item.assigned_powerman_name),
+                        selectedPowermanId: powermen[0]?.staff_id,
+                        remarks: '',
+                      });
+                    }}
+                  />
+                )}
                 {!!item.latitude && !!item.longitude && (
                   <TouchableOpacityButton
                     style={{
                       flex: 1,
                       backgroundColor: ColorTheme.GREEN,
-                      height: 36,
+                      minHeight: 36,
+                      paddingHorizontal: 4,
                       marginRight: 4,
                     }}
-                    textStyle={{fontSize: 12}}
+                    textStyle={{fontSize: 11}}
                     text="Google Maps"
                     onPress={() =>
                       openGoogleMapsRoute(
@@ -469,9 +478,10 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
                   style={{
                     flex: 1,
                     backgroundColor: ColorTheme.BLACK_LIGHT,
-                    height: 36,
+                    minHeight: 36,
+                    paddingHorizontal: 4,
                   }}
-                  textStyle={{fontSize: 12}}
+                  textStyle={{fontSize: 11}}
                   text="Lifecycle"
                   onPress={() =>
                     this.props.navigation.navigate(

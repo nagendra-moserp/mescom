@@ -499,6 +499,8 @@ export class EmployeeDashboardScreen extends BaseScreenComponent<screenDataModel
       hasActivityPermission(user, 'SEARCH_COMPLAINT') ||
       hasActivityPermission(user, 'BULK_UPDATE');
     const canRegister = hasActivityPermission(user, 'REGISTER_COMPLAINT');
+    const canViewMap = hasActivityPermission(user, 'VIEW_MAP');
+    const canFetchReports = hasActivityPermission(user, 'FETCH_REPORTS');
 
     const navigateEmp = (screen: string) => {
       this.navigateTo('AuthStack', {
@@ -507,94 +509,85 @@ export class EmployeeDashboardScreen extends BaseScreenComponent<screenDataModel
       });
     };
 
+    const tiles: Array<{
+      key: string;
+      screen: string;
+      title: string;
+      subtitle: string;
+      subtitleColor: string;
+    }> = [];
+
+    if (canAllocate) {
+      tiles.push({
+        key: 'queue',
+        screen: 'OfficerQueueAllocateScreen',
+        title: Geti18Name('PartB.SectionQueue'),
+        subtitle: 'Allocate & Filter ›',
+        subtitleColor: ColorTheme.AUTH_BLUE,
+      });
+    }
+    if (canSearchBulk) {
+      tiles.push({
+        key: 'search',
+        screen: 'OfficerSearchBulkScreen',
+        title: Geti18Name('PartB.SearchBulk'),
+        subtitle: 'Search & Close ›',
+        subtitleColor: ColorTheme.AUTH_BLUE,
+      });
+    }
+    if (canRegister) {
+      tiles.push({
+        key: 'register',
+        screen: 'ServiceStationRegisterScreen',
+        title: Geti18Name('PartB.ServiceStationReg'),
+        subtitle: 'Push to SAMPARK ›',
+        subtitleColor: ColorTheme.GREEN,
+      });
+    }
+    if (canViewMap) {
+      tiles.push({
+        key: 'map',
+        screen: 'ComplaintMapScreen',
+        title: Geti18Name('PartB.ComplaintMap'),
+        subtitle: 'GPS Pins & Routes ›',
+        subtitleColor: ColorTheme.AUTH_BLUE,
+      });
+    }
+    if (canFetchReports) {
+      tiles.push({
+        key: 'reports',
+        screen: 'OfficerReportsScreen',
+        title: Geti18Name('PartB.OfficerReports'),
+        subtitle: 'Summary & CSV ›',
+        subtitleColor: ColorTheme.AUTH_BLUE,
+      });
+    }
+
     return (
       <React.Fragment>
-        {canAllocate && (
-          <ShadowView style={[Styles.employeeInfo, {marginLeft: 5}]}>
+        {tiles.map((tile, idx) => (
+          <ShadowView
+            key={tile.key}
+            style={[
+              Styles.employeeInfo,
+              (5 + idx) % 2 === 1 ? {marginLeft: 5} : undefined,
+            ]}>
             <TouchableOpacity
-              onPress={() => navigateEmp('OfficerQueueAllocateScreen')}
+              onPress={() => navigateEmp(tile.screen)}
               style={Styles.dataTable}>
               <View style={Styles.dataTitle}>
                 <Text type="H" style={{color: ColorTheme.AUTH_BLUE}}>
-                  {Geti18Name('PartB.SectionQueue')}
+                  {tile.title}
                 </Text>
               </View>
               <View style={Styles.dataText}>
-                <Text type="T" style={{color: ColorTheme.AUTH_BLUE}}>
-                  Allocate &amp; Filter ›
+                <Text type="T" style={{color: tile.subtitleColor}}>
+                  {tile.subtitle}
                 </Text>
               </View>
             </TouchableOpacity>
           </ShadowView>
-        )}
-        {canSearchBulk && (
-          <ShadowView style={Styles.employeeInfo}>
-            <TouchableOpacity
-              onPress={() => navigateEmp('OfficerSearchBulkScreen')}
-              style={Styles.dataTable}>
-              <View style={Styles.dataTitle}>
-                <Text type="H" style={{color: ColorTheme.AUTH_BLUE}}>
-                  {Geti18Name('PartB.SearchBulk')}
-                </Text>
-              </View>
-              <View style={Styles.dataText}>
-                <Text type="T" style={{color: ColorTheme.AUTH_BLUE}}>
-                  Search &amp; Close ›
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </ShadowView>
-        )}
-        {canRegister && (
-          <ShadowView style={[Styles.employeeInfo, {marginLeft: 5}]}>
-            <TouchableOpacity
-              onPress={() => navigateEmp('ServiceStationRegisterScreen')}
-              style={Styles.dataTable}>
-              <View style={Styles.dataTitle}>
-                <Text type="H" style={{color: ColorTheme.AUTH_BLUE}}>
-                  {Geti18Name('PartB.ServiceStationReg')}
-                </Text>
-              </View>
-              <View style={Styles.dataText}>
-                <Text type="T" style={{color: ColorTheme.GREEN}}>
-                  Push to SAMPARK ›
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </ShadowView>
-        )}
-        <ShadowView style={Styles.employeeInfo}>
-          <TouchableOpacity
-            onPress={() => navigateEmp('ComplaintMapScreen')}
-            style={Styles.dataTable}>
-            <View style={Styles.dataTitle}>
-              <Text type="H" style={{color: ColorTheme.AUTH_BLUE}}>
-                {Geti18Name('PartB.ComplaintMap')}
-              </Text>
-            </View>
-            <View style={Styles.dataText}>
-              <Text type="T" style={{color: ColorTheme.AUTH_BLUE}}>
-                GPS Pins &amp; Routes ›
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </ShadowView>
-        <ShadowView style={[Styles.employeeInfo, {marginLeft: 5}]}>
-          <TouchableOpacity
-            onPress={() => navigateEmp('OfficerReportsScreen')}
-            style={Styles.dataTable}>
-            <View style={Styles.dataTitle}>
-              <Text type="H" style={{color: ColorTheme.AUTH_BLUE}}>
-                {Geti18Name('PartB.OfficerReports')}
-              </Text>
-            </View>
-            <View style={Styles.dataText}>
-              <Text type="T" style={{color: ColorTheme.AUTH_BLUE}}>
-                Summary &amp; CSV ›
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </ShadowView>
+        ))}
       </React.Fragment>
     );
   }

@@ -80,6 +80,7 @@ function getMarkerPinColor(status?: string): string {
 
 export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataModel> {
   private partBService: PartBService;
+  private mapRef: any;
   static contextType = UserContext;
   declare context: React.ContextType<typeof UserContext>;
 
@@ -126,6 +127,23 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
             selectedComplaint: null,
             errorMessage: '',
           });
+          const firstWithCoords = res.complaints.find((c: PartBComplaintItem) =>
+            Boolean(getComplaintCoords(c)),
+          );
+          const coords = firstWithCoords
+            ? getComplaintCoords(firstWithCoords)
+            : null;
+          if (coords && this.mapRef?.animateToRegion) {
+            this.mapRef.animateToRegion(
+              {
+                latitude: coords.lat,
+                longitude: coords.lng,
+                latitudeDelta: 0.2,
+                longitudeDelta: 0.2,
+              },
+              400,
+            );
+          }
         } else {
           this.updateStateData({
             complaints: [],
@@ -216,6 +234,9 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
 
         <View style={styles.mapWrapper}>
           <MapView
+            ref={ref => {
+              this.mapRef = ref;
+            }}
             style={StyleSheet.absoluteFillObject}
             provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
             initialRegion={initialRegion}>
@@ -261,6 +282,15 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
                   {selectedComplaint.current_state || 'REGISTERED'}
                 </Text>
               </View>
+              <TouchableOpacity
+                onPress={() => this.updateStateData({selectedComplaint: null})}
+                style={{paddingLeft: 10, paddingVertical: 2}}>
+                <Text
+                  type="H"
+                  style={{color: '#64748b', fontSize: 16, lineHeight: 18}}>
+                  ✕
+                </Text>
+              </TouchableOpacity>
             </View>
             <Text type="T" style={styles.detailMeta}>
               {[

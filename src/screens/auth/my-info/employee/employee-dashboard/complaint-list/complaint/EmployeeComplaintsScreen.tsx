@@ -2,7 +2,7 @@ import React from 'react';
 
 import {Alert, FlatList, Linking, Platform, RefreshControl} from 'react-native';
 
-import UserContext from '../../../../../../../context/UserContext';
+import UserContext, {hasActivityPermission} from '../../../../../../../context/UserContext';
 
 import {GetEmployeeStackOptions} from '../../../../../../../navigation/NavigationUtilityFunctions';
 import {GetEmployeeHomeButtonScreenHeaderStyle} from '../../../../../../../navigation/NavigationUtilityFunctions';
@@ -124,9 +124,14 @@ export class EmployeeComplaintsScreen extends BaseScreenComponentNoFeedbackOnMou
   }
 
   private renderComplaint(item: ComplaintEmployee): React.ReactNode {
+    const canUpdateByRole = hasActivityPermission(
+      this.context.user,
+      'UPDATE_STATUS',
+    );
     const isComplaintUpdateDisabled =
-      this.context.user.employeeData.officetype != 5 &&
-      this.context.user.employeeData.officetype != 6;
+      !canUpdateByRole ||
+      (this.context.user.employeeData.officetype != 5 &&
+        this.context.user.employeeData.officetype != 6);
     return (
       <ShadowView style={Styles.complaintContainer}>
         <View style={Styles.dataRow}>

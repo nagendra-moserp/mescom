@@ -118,17 +118,7 @@ export abstract class BaseScreenComponentOnMount<T> extends Component<
       <React.Fragment>
         <View style={Styles.container}>
           <StatusBar type={this.statusBarColor} />
-          {Platform.OS == 'ios' ? (
-            <TouchableWithoutFeedback
-              onPress={Keyboard.dismiss}
-              accessible={false}>
-              <SafeAreaView style={[Styles.container]}>
-                {childView}
-              </SafeAreaView>
-            </TouchableWithoutFeedback>
-          ) : (
-            <SafeAreaView style={[Styles.container]}>{childView}</SafeAreaView>
-          )}
+          <SafeAreaView style={[Styles.container]}>{childView}</SafeAreaView>
         </View>
         {this.addBaseMargin ? (
           <View style={{height: '12%', width: '100%'}}></View>

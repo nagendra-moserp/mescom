@@ -22,18 +22,25 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>2</string>
+	<key>GMSApiKey</key>
+	<string>AIzaSyCnWR9w4pUDpdpesJhi9iA8PtssIax_yOU</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>comgooglemaps</string>
+		<string>googlechromes</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSExceptionDomains</key>
 		<dict>
-			<key>localhost</key>
+			<key>192.168.1.6</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
 			</dict>
-			<key>192.168.1.6</key>
+			<key>localhost</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
@@ -42,13 +49,6 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Nanna MESCOM uses your location to pinpoint complaint coordinates and validate on-site field check-ins.</string>
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>comgooglemaps</string>
-		<string>googlechromes</string>
-	</array>
-	<key>GMSApiKey</key>
-	<string>AIzaSyCnWR9w4pUDpdpesJhi9iA8PtssIax_yOU</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Nanna MESCOM accesses your photo library to upload images for complaints and feedback.</string>
 	<key>UIAppFonts</key>

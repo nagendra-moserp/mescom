@@ -47,7 +47,11 @@ export class TariffScreen extends BaseScreenComponentOnMount<screenDataModel> {
 
   protected renderScreen(): React.ReactNode {
     return (
-      <ScrollView style={Styles.container}>
+      <ScrollView
+        style={Styles.container}
+        contentContainerStyle={{flexGrow: 1, paddingBottom: 24}}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}>
         <View style={Styles.controlContainer}>
           <Picker
             labelText={Geti18Name('Tariff Category')}
@@ -94,7 +98,6 @@ export class TariffScreen extends BaseScreenComponentOnMount<screenDataModel> {
             }}>
             <View
               style={{
-                flex: 1,
                 paddingHorizontal: 10,
                 alignItems: 'center',
                 flexDirection: 'row',

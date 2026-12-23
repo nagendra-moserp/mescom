@@ -1,4 +1,4 @@
-export const USE_LOCAL_SERVER = true; // true = local test server, false = production server (set to false for release builds)
+export const USE_LOCAL_SERVER = false; // true = local test server, false = production server (set to false for release builds)
 
 // Set to true to unhide the newly added Part B Employee Dashboard tiles
 export const SHOW_PART_B_DASHBOARD_TILES = false;

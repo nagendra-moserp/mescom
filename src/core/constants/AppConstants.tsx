@@ -8,11 +8,11 @@ let termsAndConditionsUrl = '';
 let privacyPolicyUrl = '';
 
 if (USE_LOCAL_SERVER) {
-  apiEndpoint = 'http://192.168.1.6:46918/CE/';
+  apiEndpoint = 'http://122.166.252.87:46918/CE/';
   termsAndConditionsUrl =
-    'http://192.168.1.6:46918/CE/static/terms_condition.html';
+    'http://122.166.252.87:46918/CE/static/terms_condition.html';
   privacyPolicyUrl =
-    'http://192.168.1.6:46918/CE/static/privacy_policy.html';
+    'http://122.166.252.87:46918/CE/static/privacy_policy.html';
 } else {
   apiEndpoint = 'https://nannamescom.mesco.in/CE_M/';
   termsAndConditionsUrl =

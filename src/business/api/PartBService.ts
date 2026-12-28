@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {BaseService} from '../../core/api/BaseService';
 
 export class PartBService extends BaseService {
@@ -101,5 +102,50 @@ export class PartBService extends BaseService {
       ccccomplaintid,
       staff_mobileno: staff_mobileno || '',
     });
+  }
+
+  /** Refresh role & activity permissions from server so Admin Web Matrix updates apply without re-login. */
+  syncLivePermissions(
+    user: any,
+    setUser?: (updated: any) => void,
+  ): Promise<void> {
+    const mobile = (
+      user?.CustomerData?.phoneno ||
+      user?.phoneNumber ||
+      user?.staff_mobileno ||
+      ''
+    ).toString();
+    if (!mobile || typeof setUser !== 'function') {
+      return Promise.resolve();
+    }
+    return this.getUserPermissions(mobile)
+      .then((res: any) => {
+        const p = res?.permissions;
+        if (!res || res.error || !p || !Array.isArray(p.activities)) {
+          return;
+        }
+        const nextRole = p.rolecode || user.roleCode;
+        const prevKey = JSON.stringify({
+          r: user.roleCode || '',
+          a: Array.isArray(user.activities) ? user.activities : null,
+        });
+        const nextKey = JSON.stringify({
+          r: nextRole || '',
+          a: p.activities,
+        });
+        if (prevKey !== nextKey) {
+          const updatedUser = {
+            ...user,
+            roleCode: nextRole,
+            roleName: p.rolename || user.roleName,
+            activities: p.activities,
+          };
+          setUser(updatedUser);
+          AsyncStorage.setItem('user', JSON.stringify(updatedUser)).catch(
+            () => {},
+          );
+        }
+      })
+      .catch(() => {});
   }
 }

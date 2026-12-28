@@ -10,6 +10,7 @@ import {GetEmployeeStackOptions} from '../../../../../navigation/NavigationUtili
 import {ScreenDataModel} from '../../../../../core/models/BaseScreenModel';
 import {BaseScreenComponent} from '../../../../../core/components/base-screen/BaseScreenComponent';
 import {DataService} from '../../../../../business/api/DataService';
+import {PartBService} from '../../../../../business/api/PartBService';
 import {
   ShadowView,
   Text,
@@ -58,6 +59,7 @@ interface screenDataModel extends ScreenDataModel {
 }
 export class EmployeeDashboardScreen extends BaseScreenComponent<screenDataModel> {
   private dataService: DataService;
+  private partBService: PartBService;
 
   static navigationOptions = ({navigation, route}: any) => ({
     ...GetEmployeeStackOptions(
@@ -78,11 +80,18 @@ export class EmployeeDashboardScreen extends BaseScreenComponent<screenDataModel
     super(props, {});
     this.isEmployee = true;
     this.dataService = new DataService();
+    this.partBService = new PartBService();
   }
 
   protected loadData(): Promise<any> {
     this.getBannerImages();
-    return this.getEmployeeData();
+    return Promise.all([
+      this.getEmployeeData(),
+      this.partBService.syncLivePermissions(
+        this.context.user,
+        this.context.setUser,
+      ),
+    ]);
   }
 
   protected setComponentData(): void {

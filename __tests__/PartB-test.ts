@@ -41,6 +41,14 @@ describe('Nanna MESCOM Part B - Role & Activity Permissions', () => {
     };
     expect(hasActivityPermission(customOfficer, 'SEARCH_COMPLAINT')).toBe(true);
     expect(hasActivityPermission(customOfficer, 'ALLOCATE_COMPLAINT')).toBe(false);
+
+    const emptyCustomRole = {
+      roleid: 13,
+      roleCode: 'TEST_CODE',
+      activities: [],
+    };
+    expect(hasActivityPermission(emptyCustomRole, 'VIEW_COMPLAINTS')).toBe(false);
+    expect(hasActivityPermission(emptyCustomRole, 'ALLOCATE_COMPLAINT')).toBe(false);
   });
 });
 

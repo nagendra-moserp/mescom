@@ -114,7 +114,7 @@ export function hasActivityPermission(
   }
   const dynamicList: string[] | undefined =
     user?.activities || user?.employeeData?.activities;
-  if (Array.isArray(dynamicList) && dynamicList.length > 0) {
+  if (Array.isArray(dynamicList)) {
     return dynamicList.includes(activityCode);
   }
   const defaults = DEFAULT_ROLE_ACTIVITIES[roleCode] || [];

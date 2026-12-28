@@ -88,6 +88,10 @@ export class PowermanDashboardScreen extends BaseScreenComponent<screenDataModel
       : Promise.resolve();
     return Promise.all([
       loadTasks,
+      this.partBService.syncLivePermissions(
+        this.context.user,
+        this.context.setUser,
+      ),
       getOfflineQueue()
         .then(q => this.updateStateData({offlinePendingCount: q.length}))
         .catch(() => {}),

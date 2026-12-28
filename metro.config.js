@@ -14,6 +14,8 @@ module.exports = {
       /android[/\\]build[/\\].*/,
       /android[/\\]\.gradle[/\\].*/,
       /ios[/\\]build[/\\].*/,
+      /\.git[/\\].*/,
+      /\.bundle[/\\].*/,
     ]),
   },
   transformer: {

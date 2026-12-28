@@ -215,7 +215,9 @@ export const UserContextProvider = (props: any) => {
       if (nextState === 'active') {
         checkSessionTimeout();
       } else if (nextState === 'background' || nextState === 'inactive') {
-        persistActivity(lastActivityRef.current, true);
+        if (lastActivityRef.current > 0) {
+          persistActivity(lastActivityRef.current, true);
+        }
       }
     });
     return () => {

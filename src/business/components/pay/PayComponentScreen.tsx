@@ -99,7 +99,7 @@ export class PayComponentScreen extends Component<
         }).then((response: any) => {
             this.setState({
                 showPayment: false,
-                url: 'https://pgi.billdesk.com/pgidsk/PGIMerchantPayment?msg=' + response.finalmessage
+                url: response.requrl || ('https://pgi.billdesk.com/pgidsk/PGIMerchantPayment?msg=' + response.finalmessage)
 
             })
         })

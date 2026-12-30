@@ -14,6 +14,8 @@ export type TextInputProps = TextInput['props'] & {
   error?: ControlErrorModel;
   textAlign?: any;
   regex?: RegExp;
+  lightColor?: string;
+  darkColor?: string;
 };
 
 class LabelTextInput extends React.Component<
@@ -206,9 +208,15 @@ class LabelTextInput extends React.Component<
 
 export const LabelTextInputRef = React.forwardRef(
   (props: TextInputProps, ref) => {
-    const inputBackground = useThemeColor({}, 'inputBackground');
+    const inputBackground = useThemeColor(
+      {light: props.lightColor, dark: props.darkColor},
+      'inputBackground',
+    );
     const disabledControl = props.editable ? 'background' : 'disabledControl';
-    const background = useThemeColor({}, disabledControl as any);
+    const background = useThemeColor(
+      {light: props.lightColor, dark: props.darkColor},
+      disabledControl as any,
+    );
     return (
       <LabelTextInput
         {...props}

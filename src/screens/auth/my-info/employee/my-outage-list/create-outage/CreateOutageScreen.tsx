@@ -5,6 +5,7 @@ import {OutageService} from '../../../../../../business/api/OutageService';
 import UserContext from '../../../../../../context/UserContext';
 import {BaseScreenComponent} from '../../../../../../core/components/base-screen/BaseScreenComponent';
 import {ScreenDataModel} from '../../../../../../core/models/BaseScreenModel';
+import {ColorTheme} from '../../../../../../core/theme/Colors';
 import {DateTimePickerInputRef} from '../../../../../../core/theme/DateTimePicker';
 import {LabelTextInputRef} from '../../../../../../core/theme/LabelTextInput';
 import {
@@ -60,17 +61,20 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
   protected loadData(): Promise<any> {
     this.setFieldValidators();
     return Promise.all([
-      this.getOutageEquipmentTypes(),
-      this.getOutageReasons(),
-      this.getOutageTypes(),
-      this.getSubstationsBySubdivision(),
-      this.getSectionsByEntityId(),
-    ]).then((values: any) => {
-      // console.log(values);
-      this.updateStateData({equipmentTypes: values[0].equipmenttypes});
-      this.updateStateData({reasons: values[1].reasons});
-      this.updateStateData({types: values[2].types});
-    });
+      this.getOutageEquipmentTypes().catch(() => null),
+      this.getOutageReasons().catch(() => null),
+      this.getOutageTypes().catch(() => null),
+      this.getSubstationsBySubdivision().catch(() => null),
+      this.getSectionsByEntityId().catch(() => null),
+    ])
+      .then((values: any) => {
+        this.updateStateData({
+          equipmentTypes: values?.[0]?.equipmenttypes || [],
+          reasons: values?.[1]?.reasons || [],
+          types: values?.[2]?.types || [],
+        });
+      })
+      .catch(() => {});
   }
 
   protected renderScreen(): React.ReactNode {
@@ -80,6 +84,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
           <View style={Styles.controlContainer}>
             <Picker
               labelText={'Outage Type'}
+              lightColor={ColorTheme.WHITE}
+              darkColor={ColorTheme.WHITE}
               error={(this.state.data.errors as any).outageType}
               enabled={!this.state.inProgress}
               selectedValue={this.state.data.outageType}
@@ -103,6 +109,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
           <View style={Styles.controlContainer}>
             <Picker
               labelText={'Reason'}
+              lightColor={ColorTheme.WHITE}
+              darkColor={ColorTheme.WHITE}
               error={(this.state.data.errors as any).reason}
               enabled={!this.state.inProgress}
               selectedValue={this.state.data.reason}
@@ -128,6 +136,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
             <View style={Styles.dateTimeContainer}>
               <DateTimePickerInputRef
                 label="Start Date"
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 mode={'date'}
                 value={this.state.data.startDate as any}
                 onChange={(event, startDate) => {
@@ -149,6 +159,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
             <View style={[Styles.dateTimeContainer, {flex: 1}]}>
               <DateTimePickerInputRef
                 label="Start Time"
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 mode={'time'}
                 value={this.state.data.startTime as any}
                 onChange={(event, startTime) => {
@@ -172,6 +184,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
             <View style={Styles.dateTimeContainer}>
               <DateTimePickerInputRef
                 label="End Date"
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 mode={'date'}
                 value={this.state.data.endDate as any}
                 onChange={(event, endDate) => {
@@ -192,6 +206,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
             <View style={[Styles.dateTimeContainer, {flex: 1}]}>
               <DateTimePickerInputRef
                 label="End Time"
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 mode={'time'}
                 value={this.state.data.endTime as any}
                 onChange={(event, endTime) => {
@@ -214,6 +230,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
           <View style={Styles.controlContainer}>
             <Picker
               labelText={'Equipment Type'}
+              lightColor={ColorTheme.WHITE}
+              darkColor={ColorTheme.WHITE}
               error={(this.state.data.errors as any).equipmentType}
               enabled={!this.state.inProgress}
               selectedValue={this.state.data.equipmentType}
@@ -243,6 +261,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
               <View style={Styles.controlContainer}>
                 <Picker
                   labelText={'Section'}
+                  lightColor={ColorTheme.WHITE}
+                  darkColor={ColorTheme.WHITE}
                   enabled={!this.state.inProgress}
                   addEmptyOption={false}
                   selectedValue={this.state.data.sectionCode}
@@ -262,6 +282,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
               <View style={Styles.controlContainer}>
                 <Picker
                   labelText={'Substation'}
+                  lightColor={ColorTheme.WHITE}
+                  darkColor={ColorTheme.WHITE}
                   error={(this.state.data.errors as any).substation}
                   enabled={!this.state.inProgress}
                   selectedValue={this.state.data.substation}
@@ -281,6 +303,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
               <View style={Styles.controlContainer}>
                 <Picker
                   labelText={'Feeders'}
+                  lightColor={ColorTheme.WHITE}
+                  darkColor={ColorTheme.WHITE}
                   error={(this.state.data.errors as any).feederCode}
                   enabled={!this.state.inProgress}
                   selectedValue={this.state.data.feederCode}
@@ -303,6 +327,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
           {this.state.data.equipmentType == 'TC' && (
             <View style={Styles.controlContainer}>
               <LabelTextInputRef
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 onChangeText={dtcName => {
                   this.updateStateData({dtcName});
                 }}
@@ -316,6 +342,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
           {this.state.data.equipmentType == 'S' && (
             <View style={Styles.controlContainer}>
               <LabelTextInputRef
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 onChangeText={mainArea => {
                   this.updateStateData({mainArea});
                 }}
@@ -329,6 +357,8 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
           {this.state.data.equipmentType == 'F' && (
             <View style={Styles.controlContainer}>
               <LabelTextInputRef
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 // onChangeText={(areaAffected) => {
                 //     this.updateStateData({ areaAffected });
                 // }}
@@ -484,16 +514,12 @@ export class CreateOutageScreen extends BaseScreenComponent<screenDataModel> {
         subStation,
       )
       .then((response: any) => {
-        // console.log(
-        //     'getFeederDetailsBySubdivisionAndSubstation',
-        //     response
-        // );
         this.updateStateData({
-          feeders: response.feeders,
-          // feederCode: response.feeders[0].feeder_code,
+          feeders: response?.feeders || [],
           areaAffected: '',
         });
-      });
+      })
+      .catch(() => {});
   }
 
   private onCreateOutage() {

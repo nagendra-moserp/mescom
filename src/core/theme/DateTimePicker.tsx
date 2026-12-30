@@ -129,8 +129,11 @@ class DateTimePickerComponent extends Component<
 }
 
 export const DateTimePickerInputRef = React.forwardRef(
-  (props: DateTimeInputProps, ref) => {
-    const inputBackground = useThemeColor({}, 'inputBackground');
+  (props: DateTimeInputProps & {lightColor?: string; darkColor?: string}, ref) => {
+    const inputBackground = useThemeColor(
+      {light: props.lightColor, dark: props.darkColor},
+      'inputBackground',
+    );
     return (
       <DateTimePickerComponent {...props} inputBackground={inputBackground} />
     );

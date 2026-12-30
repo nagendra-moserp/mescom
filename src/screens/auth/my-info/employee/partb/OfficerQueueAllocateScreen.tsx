@@ -286,6 +286,8 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
         <View style={{paddingHorizontal: 10, paddingTop: 6}}>
           <Picker
             labelText="Filter by Category"
+            lightColor={ColorTheme.WHITE}
+            darkColor={ColorTheme.WHITE}
             addEmptyOption={false}
             selectedValue={selectedCategory}
             options={categories}
@@ -299,6 +301,8 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
             <View style={{flex: 1, marginRight: 4}}>
               <Picker
                 labelText={Geti18Name('Subcategory')}
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 addEmptyOption={false}
                 selectedValue={selectedSubCategory}
                 options={subCategories}
@@ -314,6 +318,8 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
             <View style={{flex: 1, marginLeft: 4}}>
               <Picker
                 labelText={Geti18Name('Status')}
+                lightColor={ColorTheme.WHITE}
+                darkColor={ColorTheme.WHITE}
                 addEmptyOption={false}
                 selectedValue={selectedStatus}
                 options={STATUS_FILTERS}
@@ -375,7 +381,10 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
             />
           }
           ListEmptyComponent={
-            <ShadowView style={{padding: 20, alignItems: 'center'}}>
+            <ShadowView
+              lightColor={ColorTheme.WHITE}
+              darkColor={ColorTheme.WHITE}
+              style={{padding: 20, alignItems: 'center'}}>
               <Text style={{color: ColorTheme.GRAY_DARK}}>
                 {Geti18Name('PartB.NoMatchingQueue')}
               </Text>
@@ -383,7 +392,10 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
           }
           contentContainerStyle={{padding: 10, paddingBottom: 40}}
           renderItem={({item}) => (
-            <ShadowView style={{padding: 12, marginBottom: 10}}>
+            <ShadowView
+              lightColor={ColorTheme.WHITE}
+              darkColor={ColorTheme.WHITE}
+              style={{padding: 12, marginBottom: 10}}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -512,7 +524,11 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
               selectedComplaint: undefined,
             })
           }
-          style={{width: '92%', padding: 14}}>
+          style={{
+            width: '92%',
+            padding: 14,
+            backgroundColor: ColorTheme.WHITE,
+          }}>
           <View style={{width: '100%'}}>
             <Text
               type="H"
@@ -589,6 +605,8 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
             )}
             <LabelTextInputRef
               label="Allocation Remarks"
+              lightColor={ColorTheme.WHITE}
+              darkColor={ColorTheme.WHITE}
               value={this.state.data.remarks}
               onChangeText={remarks => this.updateStateData({remarks})}
             />

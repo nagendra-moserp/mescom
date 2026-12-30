@@ -28,7 +28,11 @@ export const Styles = StyleSheet.create({
   },
   complaintButton: {
     backgroundColor: 'transparent',
-    width: 150,
+    flex: 1,
+    width: undefined,
+    marginHorizontal: 4,
+    height: 38,
+    marginVertical: 4,
     borderWidth: 1,
     borderColor: ColorTheme.BLUE,
   },

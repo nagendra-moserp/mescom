@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
-import UserContext from '../../../../../context/UserContext';
+import UserContext, {resolveRoleCode} from '../../../../../context/UserContext';
 import {ScreenDataModel} from '../../../../../core/models/BaseScreenModel';
 import {BaseScreenComponentOnMount} from '../../../../../core/components/base-screen/BaseScreenComponentOnMount';
 import {PartBService} from '../../../../../business/api/PartBService';
@@ -23,6 +23,7 @@ import {
   formatAgeMinutes,
   GetStatusColor,
   openGoogleMapsRoute,
+  requestLocationPermission,
 } from '../../../../../core/utility/Utilities';
 import {GetEmployeeStackOptions} from '../../../../../navigation/NavigationUtilityFunctions';
 import {Geti18Name} from '../../../../../i18n/i18n';
@@ -32,6 +33,7 @@ interface screenDataModel extends ScreenDataModel {
   selectedStatus?: string;
   selectedComplaint?: PartBComplaintItem | null;
   errorMessage?: string;
+  hasLocationPermission?: boolean;
 }
 
 const STATUS_PILLS = [
@@ -103,21 +105,75 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
   }
 
   protected loadDataOnMount(): Promise<any> {
+    requestLocationPermission()
+      .then(granted => this.updateStateData({hasLocationPermission: granted}))
+      .catch(() => {});
     return this.loadComplaints('OPEN');
   }
 
+  private fitMapToMapped(
+    mapped: Array<{item: PartBComplaintItem; coords: {lat: number; lng: number}}>,
+  ) {
+    if (!this.mapRef || mapped.length === 0) {
+      return;
+    }
+    if (mapped.length === 1 && this.mapRef.animateToRegion) {
+      this.mapRef.animateToRegion(
+        {
+          latitude: mapped[0].coords.lat,
+          longitude: mapped[0].coords.lng,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        },
+        400,
+      );
+    } else if (this.mapRef.fitToCoordinates) {
+      this.mapRef.fitToCoordinates(
+        mapped.map(m => ({latitude: m.coords.lat, longitude: m.coords.lng})),
+        {
+          edgePadding: {top: 60, right: 60, bottom: 60, left: 60},
+          animated: true,
+        },
+      );
+    }
+  }
+
   private loadComplaints(status: string): Promise<void> {
-    const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const emp = this.context.user?.employeeData || {};
+    const u: any = this.context.user || {};
+    const mobile = u?.CustomerData?.phoneno?.toString() || '';
+    const emp = u?.employeeData || {};
+    const isPowerman = resolveRoleCode(u) === 'POWERMAN';
     this.setState({inProgress: true});
-    return this.partBService
-      .getOfficerComplaints({
-        staff_mobileno: mobile,
-        entity_id: emp.Entityid || 0,
-        office_type: emp.officetype || 0,
-        status,
-        sort_order: 'DESC',
-      })
+
+    const req = isPowerman
+      ? this.partBService.getPowermanTasks(mobile).then((res: any) => ({
+          error: res?.error,
+          message: res?.message,
+          complaints: Array.isArray(res?.tasks)
+            ? status === 'OPEN'
+              ? res.tasks.filter(
+                  (t: any) =>
+                    !['CLOSED', 'VERIFIED', 'RESOLVED'].includes(
+                      (t.current_state || '').toUpperCase(),
+                    ),
+                )
+              : status
+              ? res.tasks.filter(
+                  (t: any) =>
+                    (t.current_state || '').toUpperCase() === status,
+                )
+              : res.tasks
+            : [],
+        }))
+      : this.partBService.getOfficerComplaints({
+          staff_mobileno: mobile,
+          entity_id: emp.Entityid || u?.entity_id || 0,
+          office_type: emp.officetype || u?.OfficeType || 0,
+          status,
+          sort_order: 'DESC',
+        });
+
+    return req
       .then((res: any) => {
         this.setState({inProgress: false});
         if (res && !res.error && Array.isArray(res.complaints)) {
@@ -127,23 +183,13 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
             selectedComplaint: null,
             errorMessage: '',
           });
-          const firstWithCoords = res.complaints.find((c: PartBComplaintItem) =>
-            Boolean(getComplaintCoords(c)),
-          );
-          const coords = firstWithCoords
-            ? getComplaintCoords(firstWithCoords)
-            : null;
-          if (coords && this.mapRef?.animateToRegion) {
-            this.mapRef.animateToRegion(
-              {
-                latitude: coords.lat,
-                longitude: coords.lng,
-                latitudeDelta: 0.2,
-                longitudeDelta: 0.2,
-              },
-              400,
-            );
-          }
+          const mapped = res.complaints
+            .map((item: PartBComplaintItem) => ({
+              item,
+              coords: getComplaintCoords(item),
+            }))
+            .filter((e: any) => e.coords !== null);
+          this.fitMapToMapped(mapped);
         } else {
           this.updateStateData({
             complaints: [],
@@ -170,6 +216,7 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
       selectedStatus = 'OPEN',
       selectedComplaint = null,
       errorMessage = '',
+      hasLocationPermission = false,
     } = this.state.data;
 
     const mapped = complaints
@@ -184,8 +231,8 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
         ? {
             latitude: mapped[0].coords.lat,
             longitude: mapped[0].coords.lng,
-            latitudeDelta: 0.2,
-            longitudeDelta: 0.2,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01,
           }
         : DEFAULT_REGION;
 
@@ -216,11 +263,22 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
             <Text type="T" style={styles.countText}>
               {mapped.length} pinned / {complaints.length} total complaints
             </Text>
-            <TouchableOpacity onPress={() => this.loadComplaints(selectedStatus)}>
-              <Text type="T" style={styles.refreshText}>
-                Refresh
-              </Text>
-            </TouchableOpacity>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              {mapped.length > 0 && (
+                <TouchableOpacity
+                  onPress={() => this.fitMapToMapped(mapped)}
+                  style={{marginRight: 14}}>
+                  <Text type="T" style={styles.refreshText}>
+                    Fit Pins
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity onPress={() => this.loadComplaints(selectedStatus)}>
+                <Text type="T" style={styles.refreshText}>
+                  Refresh
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
@@ -239,6 +297,8 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
             }}
             style={StyleSheet.absoluteFillObject}
             provider={PROVIDER_GOOGLE}
+            showsUserLocation={hasLocationPermission}
+            showsMyLocationButton={hasLocationPermission}
             initialRegion={initialRegion}>
             {mapped.map(({item, coords}) => (
               <Marker
@@ -249,7 +309,20 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
                 description={
                   [item.category, item.current_state].filter(Boolean).join(' · ')
                 }
-                onPress={() => this.updateStateData({selectedComplaint: item})}
+                onPress={() => {
+                  this.updateStateData({selectedComplaint: item});
+                  if (this.mapRef?.animateToRegion) {
+                    this.mapRef.animateToRegion(
+                      {
+                        latitude: coords.lat,
+                        longitude: coords.lng,
+                        latitudeDelta: 0.008,
+                        longitudeDelta: 0.008,
+                      },
+                      350,
+                    );
+                  }
+                }}
               />
             ))}
           </MapView>
@@ -307,6 +380,15 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
                 ? ` · Assigned: ${selectedComplaint.assigned_powerman_name}`
                 : ''}
             </Text>
+            {selectedComplaint.latitude && selectedComplaint.longitude ? (
+              <Text type="T" style={styles.detailMeta}>
+                GPS: {Number(selectedComplaint.latitude).toFixed(6)},{' '}
+                {Number(selectedComplaint.longitude).toFixed(6)}
+                {selectedComplaint.location_source
+                  ? ` (${selectedComplaint.location_source})`
+                  : ''}
+              </Text>
+            ) : null}
             {selectedComplaint.user_address ? (
               <Text type="T" style={styles.detailAddr} numberOfLines={2}>
                 {selectedComplaint.user_address}
@@ -315,7 +397,8 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
             <View style={styles.detailActions}>
               <TouchableOpacityButton
                 text={Geti18Name('PartB.OpenGoogleMaps')}
-                style={{flex: 1, marginRight: 6}}
+                style={{flex: 1, marginRight: 6, height: 38, marginVertical: 0}}
+                textStyle={{fontSize: 13}}
                 onPress={() => {
                   const coords = getComplaintCoords(selectedComplaint);
                   if (coords) {
@@ -325,7 +408,14 @@ export class ComplaintMapScreen extends BaseScreenComponentOnMount<screenDataMod
               />
               <TouchableOpacityButton
                 text={Geti18Name('PartB.LifecycleHistory')}
-                style={{flex: 1, marginLeft: 6, backgroundColor: ColorTheme.AUTH_BLUE}}
+                style={{
+                  flex: 1,
+                  marginLeft: 6,
+                  height: 38,
+                  marginVertical: 0,
+                  backgroundColor: ColorTheme.AUTH_BLUE,
+                }}
+                textStyle={{fontSize: 13}}
                 onPress={() =>
                   this.props.navigation.navigate(
                     'ComplaintLifecycleDetailScreen',

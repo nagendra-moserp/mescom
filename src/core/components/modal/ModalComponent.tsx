@@ -1,5 +1,6 @@
 import React from 'react';
-import {Modal as DefaultModal} from 'react-native';
+import {Modal as DefaultModal, View as DefaultView} from 'react-native';
+import {ColorTheme} from '../../theme/Colors';
 import {Icon, TouchableOpacity, useThemeColor, View} from '../../theme/Themed';
 
 export type ModalProps = DefaultModal['props'] & {
@@ -8,69 +9,75 @@ export type ModalProps = DefaultModal['props'] & {
 };
 
 export function Modal(props: ModalProps) {
-  let {visible, callback, viewMargin, ...otherProps} = props;
-  if (!viewMargin) {
-    viewMargin = '10%';
-  }
+  let {visible, callback, viewMargin, style, ...otherProps} = props;
   let [modalVisible, setVisibility]: any = React.useState(visible);
   let backgroundColor = useThemeColor({}, 'background');
 
   React.useEffect(() => {
     setVisibility(props.visible);
-  }, [props]);
+  }, [props.visible]);
   return (
     <DefaultModal
       visible={modalVisible}
-      animationType="slide"
+      animationType="fade"
       transparent={true}
+      onRequestClose={() => {
+        setVisibility(false);
+        callback();
+      }}
       {...otherProps}>
-      <View
+      <DefaultView
         style={{
           flex: 1,
-          width: '90%',
-          marginTop: viewMargin,
+          backgroundColor: 'rgba(0, 0, 0, 0.45)',
           justifyContent: 'center',
-          alignSelf: 'center',
           alignItems: 'center',
-          shadowColor: '#000',
-          shadowOffset: {
-            width: 0,
-            height: 2,
-          },
-          shadowOpacity: 1,
-          shadowRadius: 3.84,
-          elevation: 10,
-          borderRadius: 6,
-          // backgroundColor: ColorTheme.WHITE,
-          backgroundColor,
-          padding: 2,
+          padding: 16,
         }}>
         <View
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 0,
-            zIndex: 1,
-          }}>
+          style={[
+            {
+              width: '94%',
+              maxHeight: '85%',
+              shadowColor: '#000',
+              shadowOffset: {
+                width: 0,
+                height: 2,
+              },
+              shadowOpacity: 0.25,
+              shadowRadius: 4,
+              elevation: 10,
+              borderRadius: 10,
+              backgroundColor,
+              padding: 14,
+            },
+            style,
+          ]}>
           <TouchableOpacity
-            style={{width: 30, height: 30}}
+            style={{
+              position: 'absolute',
+              top: 10,
+              right: 10,
+              zIndex: 10,
+              width: 32,
+              height: 32,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
             onPress={() => {
               setVisibility(false);
               callback();
             }}>
-            <Icon name="md-close" type="Ionicons" />
+            <Icon
+              name="md-close"
+              type="Ionicons"
+              size={24}
+              color={ColorTheme.AUTH_BLUE}
+            />
           </TouchableOpacity>
+          <View style={{width: '100%'}}>{props.children}</View>
         </View>
-        <View
-          style={{
-            flex: 1,
-            width: '100%',
-            borderRadius: 6,
-            // backgroundColor: ColorTheme.WHITE
-          }}>
-          {props.children}
-        </View>
-      </View>
+      </DefaultView>
     </DefaultModal>
   );
 }

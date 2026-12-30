@@ -163,8 +163,9 @@ export abstract class BaseComponent<T> extends Component<
    * Pass newData as object with updated values.
    */
   protected updateStateData(newData: T): void {
-    const data = {...this.state.data, ...newData};
-    this.setState({data});
+    this.setState((prevState: any) => ({
+      data: {...prevState.data, ...newData},
+    }));
   }
 
   protected loadComponent(routeChange?: boolean) {

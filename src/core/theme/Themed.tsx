@@ -490,15 +490,20 @@ export function Picker(props: PickerProps) {
   const text = useThemeColor({light: lightColor, dark: darkColor}, 'text');
   const hideEmptyOption = addEmptyOption === false;
   const pickerHeight = Platform.OS == 'ios' ? 150 : 40;
-  let selectedLabelValue = '';
-  if (options && options.length) {
-    const selectedItem = options.find(
-      (item: any) => item[valueKey || 'key'] == selectedValue,
-    );
-    selectedLabelValue = selectedItem
-      ? selectedItem[labelKey || 'label']
-      : selectedValue;
-  }
+  const resolvedValueKey = valueKey || 'key';
+  const resolvedLabelKey = labelKey || 'label';
+  const matchedOption =
+    options && options.length
+      ? options.find(
+          (item: any) => String(item[resolvedValueKey]) === String(selectedValue),
+        )
+      : undefined;
+  const resolvedSelectedValue = matchedOption
+    ? matchedOption[resolvedValueKey]
+    : selectedValue;
+  let selectedLabelValue = matchedOption
+    ? matchedOption[resolvedLabelKey]
+    : selectedValue ?? '';
   const iosPicker = {
     minHeight: 40,
     fontSize: 18,
@@ -509,19 +514,25 @@ export function Picker(props: PickerProps) {
     borderBottomWidth: 1,
   };
   return (
-    <View style={{paddingVertical: 5, width: '100%'}}>
-      <Text type={'L'} style={{color: ColorTheme.BLUE, marginLeft: 8}}>
+    <View style={{paddingVertical: 4, width: '100%'}}>
+      <Text
+        style={{
+          color: ColorTheme.AUTH_BLUE,
+          fontSize: 13,
+          fontWeight: 'bold',
+          marginLeft: 2,
+          marginBottom: 4,
+        }}>
         {labelText}
       </Text>
       <View
         style={{
           backgroundColor,
-          marginTop: 5,
-          // borderRadius: 6,
+          borderRadius: 6,
+          borderWidth: 1,
+          borderColor:
+            error && error.message ? ColorTheme.RED : ColorTheme.GRAY_LIGHT,
           marginBottom: error && error.message ? 40 : 0,
-          borderBottomColor:
-            error && error.message ? ColorTheme.RED : ColorTheme.BLUE,
-          borderBottomWidth: 1,
         }}>
         {!visible && (
           <TouchableOpacity
@@ -533,37 +544,24 @@ export function Picker(props: PickerProps) {
         {((Platform.OS == 'ios' && !visible) || Platform.OS == 'android') && (
           <DefaultPicker
             style={{
-              height: pickerHeight,
-              color: text,
+              height: Platform.OS === 'android' ? 48 : pickerHeight,
+              color: ColorTheme.BLACK,
               width: '100%',
             }}
+            dropdownIconColor={ColorTheme.AUTH_BLUE}
             mode={'dropdown'}
-            selectedValue={selectedValue}
+            selectedValue={resolvedSelectedValue}
             {...otherProps}
             itemStyle={{
               height: pickerHeight,
               width: '100%',
-              color: text,
+              color: ColorTheme.BLACK,
             }}
-
-            // onValueChange={(value, index) => {
-            //   // this.setState({ isActive: !!value.length })
-            //   setVisible(true)
-            //   onValueChange?.call(this, value, index)
-            // }}
-            // onValueChange= {function () {
-            //   return this.firstName + " " + this.lastName;
-            // }}
-            // onValueChange={(value, index) => {
-            //   // this.setState({ isActive: !!value.length })
-            //   setVisible(true)
-            //   onValueChange?.call(this, value, index)
-            // }}
           >
             {getPickerOptions(
               options,
-              labelKey || 'label',
-              valueKey || 'key',
+              resolvedLabelKey,
+              resolvedValueKey,
               hideEmptyOption,
               addOtherLabel,
             )}

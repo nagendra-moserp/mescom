@@ -5,7 +5,7 @@ import {
   RefreshControl,
   SafeAreaView,
 } from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import UserContext from '../../../../../context/UserContext';
@@ -25,6 +25,7 @@ import {ColorTheme} from '../../../../../core/theme/Colors';
 import {
   calculateDistanceMeters,
   formatAgeMinutes,
+  getCurrentPositionWithFallback,
   GetStatusColor,
   openGoogleMapsRoute,
   requestLocationPermission,
@@ -36,6 +37,7 @@ import {Geti18Name} from '../../../../../i18n/i18n';
 interface screenDataModel extends ScreenDataModel {
   tasks?: PartBComplaintItem[];
   errorMessage?: string;
+  attachedPhotos?: Record<string, string>;
 }
 
 const CACHED_TASKS_KEY = 'partb_powerman_cached_tasks_v1';
@@ -54,7 +56,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
   });
 
   constructor(props: any) {
-    super(props, {tasks: []});
+    super(props, {tasks: [], attachedPhotos: {}});
     this.partBService = new PartBService();
   }
 
@@ -99,12 +101,55 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
       });
   }
 
+  private attachTheftPhoto(complaintId: string) {
+    const handleResponse = (res: any) => {
+      if (res?.didCancel) {
+        return;
+      }
+      const b64 = res?.assets?.[0]?.base64;
+      if (b64) {
+        const next = {
+          ...(this.state.data.attachedPhotos || {}),
+          [complaintId]: b64,
+        };
+        this.updateStateData({attachedPhotos: next});
+        Alert.alert(
+          Geti18Name('Note'),
+          'Proof photo attached. It will be uploaded on GPS Check-in.',
+        );
+      }
+    };
+    Alert.alert('Attach Proof Photo (Theft)', 'Choose photo source', [
+      {text: 'Cancel', style: 'cancel'},
+      {
+        text: 'Camera',
+        onPress: () =>
+          launchCamera(
+            {mediaType: 'photo', includeBase64: true, quality: 0.6},
+            handleResponse,
+          ),
+      },
+      {
+        text: 'Gallery',
+        onPress: () =>
+          launchImageLibrary(
+            {mediaType: 'photo', includeBase64: true, quality: 0.6},
+            handleResponse,
+          ),
+      },
+    ]);
+  }
+
   private async handleFieldAction(
     item: PartBComplaintItem,
     action: 'ACCEPT' | 'START' | 'CHECKIN',
   ) {
     const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
     const net = await NetInfo.fetch();
+    const photoBase64 =
+      action === 'CHECKIN'
+        ? this.state.data.attachedPhotos?.[item.ccccomplaintid]
+        : undefined;
 
     const saveOffline = async (lat?: number, lng?: number) => {
       await enqueueOfflineAction({
@@ -113,6 +158,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
         action,
         latitude: lat,
         longitude: lng,
+        photo_base64: photoBase64,
       });
       Alert.alert(
         'Saved Offline',
@@ -136,6 +182,7 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
           action,
           latitude: lat,
           longitude: lng,
+          photo_base64: photoBase64,
           client_timestamp: new Date().toISOString(),
           client_action_id: clientActionId,
         });
@@ -178,41 +225,40 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
         );
         return;
       }
-      Geolocation.getCurrentPosition(
-        pos => {
-          const {latitude, longitude} = pos.coords;
-          if (item.latitude && item.longitude) {
-            const dist = calculateDistanceMeters(
-              latitude,
-              longitude,
-              Number(item.latitude),
-              Number(item.longitude),
-            );
-            if (dist > 100) {
-              Alert.alert(
-                'Check-in Distance Notice',
-                `You are ${dist}m from the complaint pin (advisory radius: 100m). Record check-in anyway?`,
-                [
-                  {text: 'Cancel', style: 'cancel'},
-                  {
-                    text: 'Record Check-in',
-                    onPress: () => sendOrQueue(latitude, longitude),
-                  },
-                ],
-              );
-              return;
-            }
-          }
-          sendOrQueue(latitude, longitude);
-        },
-        err => {
-          Alert.alert(
-            'GPS Unavailable',
-            err?.message || 'Enable location services to perform GPS check-in.',
+      this.setState({inProgress: true});
+      try {
+        const {latitude, longitude} = await getCurrentPositionWithFallback();
+        this.setState({inProgress: false});
+        if (item.latitude && item.longitude) {
+          const dist = calculateDistanceMeters(
+            latitude,
+            longitude,
+            Number(item.latitude),
+            Number(item.longitude),
           );
-        },
-        {enableHighAccuracy: true, timeout: 15000, maximumAge: 1000},
-      );
+          if (dist > 100) {
+            Alert.alert(
+              'Check-in Distance Notice',
+              `You are ${dist}m from the complaint pin (advisory radius: 100m). Record check-in anyway?`,
+              [
+                {text: 'Cancel', style: 'cancel'},
+                {
+                  text: 'Record Check-in',
+                  onPress: () => sendOrQueue(latitude, longitude),
+                },
+              ],
+            );
+            return;
+          }
+        }
+        await sendOrQueue(latitude, longitude);
+      } catch (err: any) {
+        this.setState({inProgress: false});
+        Alert.alert(
+          'GPS Unavailable',
+          err?.message || 'Enable location services to perform GPS check-in.',
+        );
+      }
     } else {
       await sendOrQueue();
     }
@@ -339,6 +385,35 @@ export class PowermanTaskListScreen extends BaseScreenComponentOnMount<screenDat
                   onPress={() => this.handleFieldAction(item, 'CHECKIN')}
                 />
               </View>
+
+              {(item.category || '').toUpperCase().includes('THEFT') && (
+                <TouchableOpacity
+                  onPress={() => this.attachTheftPhoto(item.ccccomplaintid)}
+                  style={{
+                    marginTop: 6,
+                    borderWidth: 1,
+                    borderColor: ColorTheme.AUTH_BLUE,
+                    borderRadius: 6,
+                    paddingVertical: 6,
+                    alignItems: 'center',
+                    backgroundColor: this.state.data.attachedPhotos?.[
+                      item.ccccomplaintid
+                    ]
+                      ? '#e0f2fe'
+                      : '#ffffff',
+                  }}>
+                  <Text
+                    style={{
+                      color: ColorTheme.AUTH_BLUE,
+                      fontSize: 12,
+                      fontWeight: 'bold',
+                    }}>
+                    {this.state.data.attachedPhotos?.[item.ccccomplaintid]
+                      ? 'Proof Photo Attached ✓ (Tap to change)'
+                      : 'Attach Proof Photo (Theft Only)'}
+                  </Text>
+                </TouchableOpacity>
+              )}
 
               <View
                 style={{

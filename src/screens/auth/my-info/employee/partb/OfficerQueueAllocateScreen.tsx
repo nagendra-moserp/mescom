@@ -4,6 +4,7 @@ import {
   FlatList,
   RefreshControl,
   SafeAreaView,
+  ScrollView,
 } from 'react-native';
 import UserContext, {
   hasActivityPermission,
@@ -55,7 +56,7 @@ interface screenDataModel extends ScreenDataModel {
 
 const STATUS_FILTERS = [
   {label: 'Open Queue', val: 'OPEN'},
-  {label: 'All Statuses', val: ''},
+  {label: 'All Statuses', val: 'ALL'},
   {label: 'REGISTERED', val: 'REGISTERED'},
   {label: 'ALLOCATED', val: 'ALLOCATED'},
   {label: 'ACCEPTED', val: 'ACCEPTED'},
@@ -158,17 +159,22 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
     status = this.state.data.selectedStatus,
     sortOrder = this.state.data.sortOrder,
   ) => {
-    const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const emp = this.context.user?.employeeData || {};
+    const u: any = this.context.user || {};
+    const mobile = u?.CustomerData?.phoneno?.toString() || '';
+    const emp = u?.employeeData || {};
+    const entityId = emp.Entityid || u?.entity_id || 0;
+    const officeType = emp.officetype || u?.OfficeType || 0;
+    const resolvedStatus =
+      status === 'ALL' ? '' : status !== undefined ? status : 'OPEN';
     return this.partBService
       .getOfficerComplaints({
         staff_mobileno: mobile,
-        entity_id: emp.Entityid || 0,
-        office_type: emp.officetype || 0,
-        category_id: categoryId,
+        entity_id: entityId,
+        office_type: officeType,
+        category_id: categoryId && categoryId !== '0' ? categoryId : undefined,
         subcategory_id:
           subCategoryId && subCategoryId !== '0' ? subCategoryId : undefined,
-        status: status !== undefined ? status : 'OPEN',
+        status: resolvedStatus,
         sort_order: sortOrder,
       })
       .then((res: any) => {
@@ -188,8 +194,9 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
   };
 
   private fetchWorkload = () => {
-    const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const entityId = this.context.user?.employeeData?.Entityid || 0;
+    const u: any = this.context.user || {};
+    const mobile = u?.CustomerData?.phoneno?.toString() || '';
+    const entityId = u?.employeeData?.Entityid || u?.entity_id || 0;
     return this.partBService
       .getPowermanWorkload(entityId, mobile)
       .then((res: any) => {
@@ -211,16 +218,17 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
       Alert.alert(Geti18Name('Note'), 'Select a Powerman first.');
       return;
     }
-    const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const emp = this.context.user?.employeeData || {};
+    const u: any = this.context.user || {};
+    const mobile = u?.CustomerData?.phoneno?.toString() || '';
+    const emp = u?.employeeData || {};
     this.setState({inProgress: true});
     this.partBService
       .allocateComplaint({
         ccccomplaintid: selectedComplaint.ccccomplaintid,
         powerman_staff_id: selectedPowermanId,
         allocated_by_mobileno: mobile,
-        allocated_by_staff_id: emp.StaffId || 0,
-        allocated_by_name: emp.EmployeeName || mobile,
+        allocated_by_staff_id: emp.StaffId || u?.EmployeeId || 0,
+        allocated_by_name: emp.EmployeeName || u?.EmployeeName || mobile,
         is_reallocate: isReallocate,
         remarks,
       })
@@ -506,10 +514,17 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
           }
           style={{width: '92%', padding: 14}}>
           <View style={{width: '100%'}}>
-            <Text type="H" style={{color: ColorTheme.AUTH_BLUE}}>
+            <Text
+              type="H"
+              style={{color: ColorTheme.AUTH_BLUE, paddingRight: 32}}>
               {Geti18Name('PartB.AllocateToPowerman')}
             </Text>
-            <Text style={{fontSize: 12, color: ColorTheme.GRAY_DARK}}>
+            <Text
+              style={{
+                fontSize: 12,
+                color: ColorTheme.GRAY_DARK,
+                marginBottom: 8,
+              }}>
               {selectedComplaint?.ccccomplaintid} · Carries GPS & SAMPARK Ref
             </Text>
             {powermen.length === 0 ? (
@@ -522,31 +537,55 @@ export class OfficerQueueAllocateScreen extends BaseScreenComponentOnMount<scree
                 No Powermen found for this section.
               </Text>
             ) : (
-              powermen.map(pm => (
-                <TouchableOpacity
-                  key={pm.staff_id}
-                  onPress={() =>
-                    this.updateStateData({selectedPowermanId: pm.staff_id})
-                  }
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    paddingVertical: 8,
-                    borderBottomWidth: 0.5,
-                    borderBottomColor: ColorTheme.GRAY_LIGHT,
-                  }}>
-                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                    <RadioButton selected={selectedPowermanId === pm.staff_id} />
-                    <Text style={{marginLeft: 8, color: ColorTheme.BLACK}}>
-                      {pm.staff_name}
+              <ScrollView style={{maxHeight: 220, marginBottom: 6}}>
+                {powermen.map(pm => (
+                  <TouchableOpacity
+                    key={pm.staff_id}
+                    onPress={() =>
+                      this.updateStateData({selectedPowermanId: pm.staff_id})
+                    }
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      paddingVertical: 10,
+                      borderBottomWidth: 0.5,
+                      borderBottomColor: ColorTheme.GRAY_LIGHT,
+                    }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        flex: 1,
+                        paddingRight: 8,
+                      }}>
+                      <RadioButton
+                        selected={selectedPowermanId === pm.staff_id}
+                      />
+                      <View style={{marginLeft: 10, flex: 1}}>
+                        <Text
+                          style={{
+                            color: ColorTheme.BLACK,
+                            fontWeight: 'bold',
+                            fontSize: 13,
+                          }}>
+                          {pm.staff_name || `Staff #${pm.staff_id}`}
+                        </Text>
+                        {!!pm.staff_mobileno && (
+                          <Text
+                            style={{color: ColorTheme.GRAY_DARK, fontSize: 11}}>
+                            {pm.staff_mobileno}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                    <Text
+                      style={{color: ColorTheme.AUTH_BLUE, fontWeight: 'bold'}}>
+                      {pm.open_tasks} Open
                     </Text>
-                  </View>
-                  <Text style={{color: ColorTheme.AUTH_BLUE, fontWeight: 'bold'}}>
-                    {pm.open_tasks} Open
-                  </Text>
-                </TouchableOpacity>
-              ))
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             )}
             <LabelTextInputRef
               label="Allocation Remarks"

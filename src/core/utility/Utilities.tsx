@@ -53,6 +53,37 @@ export async function requestLocationPermission(): Promise<boolean> {
   }
 }
 
+export function getCurrentPositionWithFallback(): Promise<{
+  latitude: number;
+  longitude: number;
+}> {
+  const Geolocation = require('@react-native-community/geolocation').default;
+  return new Promise((resolve, reject) => {
+    Geolocation.getCurrentPosition(
+      pos => {
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        });
+      },
+      () => {
+        // Fallback to network/Wi-Fi/cell fused location when indoor GPS times out
+        Geolocation.getCurrentPosition(
+          pos => {
+            resolve({
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+            });
+          },
+          err => reject(err),
+          {enableHighAccuracy: false, timeout: 15000, maximumAge: 60000},
+        );
+      },
+      {enableHighAccuracy: true, timeout: 8000, maximumAge: 15000},
+    );
+  });
+}
+
 export function isInsideMescomArea(lat: number, lng: number): boolean {
   return lat >= 12.2 && lat <= 14.85 && lng >= 74.25 && lng <= 76.7;
 }

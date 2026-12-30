@@ -1,12 +1,14 @@
 import React from 'react';
 import {
   Alert,
+  Platform,
   RefreshControl,
   SafeAreaView,
   ScrollView,
   Share,
   StyleSheet,
 } from 'react-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import UserContext from '../../../../../context/UserContext';
 import {ScreenDataModel} from '../../../../../core/models/BaseScreenModel';
 import {BaseScreenComponentOnMount} from '../../../../../core/components/base-screen/BaseScreenComponentOnMount';
@@ -81,15 +83,18 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
   }
 
   private loadReport(status: string): Promise<any> {
-    const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const emp = this.context.user?.employeeData || {};
+    const u: any = this.context.user || {};
+    const mobile = u?.CustomerData?.phoneno?.toString() || '';
+    const emp = u?.employeeData || {};
+    const entityId = emp.Entityid || u?.entity_id || 0;
+    const officeType = emp.officetype || u?.OfficeType || 0;
     this.setState({inProgress: true});
 
     const complaintsReq = this.partBService
       .getOfficerComplaints({
         staff_mobileno: mobile,
-        entity_id: emp.Entityid || 0,
-        office_type: emp.officetype || 0,
+        entity_id: entityId,
+        office_type: officeType,
         status,
         sort_order: 'DESC',
       })
@@ -117,7 +122,7 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
       });
 
     const workloadReq = this.partBService
-      .getPowermanWorkload(emp.Entityid || 0, mobile)
+      .getPowermanWorkload(entityId, mobile)
       .then((res: any) => {
         if (res && !res.error && Array.isArray(res.powermen)) {
           this.updateStateData({powermen: res.powermen});
@@ -138,26 +143,60 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
     }
     const header =
       'ComplaintID,AccountID,Category,SubCategory,Status,Priority,AgeMinutes,AssignedTo';
+    const escapeCsv = (val: any) =>
+      `"${String(val ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
     const rows = complaints.map(c =>
       [
         c.ccccomplaintid || '',
         c.accountid || '',
-        (c.category || '').replace(/,/g, ' '),
-        (c.sub_category || '').replace(/,/g, ' '),
+        c.category || '',
+        c.sub_category || '',
         c.current_state || '',
         c.priority_level || '',
         c.age_minutes ?? '',
-        (c.assigned_powerman_name || '').replace(/,/g, ' '),
-      ].join(','),
+        c.assigned_powerman_name || '',
+      ]
+        .map(escapeCsv)
+        .join(','),
     );
     const csv = [header, ...rows].join('\n');
+    const dateTag = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const fileName = `MESCOM_Complaint_Report_${dateTag}.csv`;
+    const dirs = ReactNativeBlobUtil.fs.dirs;
+    const filePath = `${dirs.CacheDir}/${fileName}`;
     try {
-      await Share.share({
-        title: 'MESCOM Complaint Report (CSV)',
-        message: csv,
-      });
+      await ReactNativeBlobUtil.fs.writeFile(filePath, csv, 'utf8');
+      if (Platform.OS === 'android') {
+        try {
+          await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+            {
+              name: fileName,
+              parentFolder: '',
+              mimeType: 'text/csv',
+            },
+            'Download',
+            filePath,
+          );
+        } catch {}
+        try {
+          await ReactNativeBlobUtil.android.actionViewIntent(
+            filePath,
+            'text/csv',
+          );
+        } catch {
+          Alert.alert(
+            'CSV Exported',
+            `Saved ${fileName} to your Downloads folder.`,
+          );
+        }
+      } else {
+        await Share.share({
+          title: fileName,
+          url: `file://${filePath}`,
+        });
+      }
     } catch {
-      Alert.alert(Geti18Name('Note'), 'Unable to open share dialog.');
+      Alert.alert(Geti18Name('Note'), 'Unable to export CSV file.');
     }
   };
 
@@ -350,7 +389,14 @@ export class OfficerReportsScreen extends BaseScreenComponentOnMount<screenDataM
 
           <TouchableOpacityButton
             text="Export / Share CSV Report"
-            style={{marginTop: 8, backgroundColor: ColorTheme.AUTH_BLUE}}
+            style={{
+              marginTop: 8,
+              marginBottom: 16,
+              width: '100%',
+              height: 44,
+              backgroundColor: ColorTheme.AUTH_BLUE,
+            }}
+            textStyle={{fontSize: 15, fontWeight: 'bold'}}
             onPress={this.onExportCsv}
           />
         </ScrollView>

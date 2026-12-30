@@ -35,6 +35,7 @@ interface screenDataModel extends ScreenDataModel {
   targetStatus?: string;
   remarks?: string;
   lastSummary?: BulkUpdateSummary;
+  bulkExpanded?: boolean;
 }
 
 export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel> {
@@ -57,18 +58,20 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
       selectedIds: [],
       targetStatus: 'CLOSED',
       remarks: '',
+      bulkExpanded: false,
     });
     this.isEmployee = true;
     this.partBService = new PartBService();
   }
 
   protected loadData(): Promise<any> {
-    const mobile = this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const emp = this.context.user?.employeeData || {};
+    const u: any = this.context.user || {};
+    const mobile = u?.CustomerData?.phoneno?.toString() || '';
+    const emp = u?.employeeData || {};
     return this.partBService
       .getOfficerComplaints({
         staff_mobileno: mobile,
-        entity_id: emp.Entityid || 0,
+        entity_id: emp.Entityid || u?.entity_id || 0,
         status: 'OPEN',
       })
       .then((res: any) => {
@@ -177,6 +180,7 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
           this.updateStateData({
             lastSummary: res,
             selectedIds: [],
+            remarks: '',
           });
           Alert.alert(
             'Bulk Update Summary',
@@ -203,7 +207,10 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
       targetStatus = 'CLOSED',
       remarks = '',
       lastSummary,
+      bulkExpanded = false,
+      searchQuery = '',
     } = this.state.data;
+    const isBulkOpen = bulkExpanded || selectedIds.length > 0;
     const canBulkUpdate = hasActivityPermission(
       this.context.user,
       'BULK_UPDATE',
@@ -214,23 +221,53 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
 
     return (
       <SafeAreaView style={{flex: 1, backgroundColor: '#f5f8fb'}}>
-        <View style={{padding: 10}}>
+        <View style={{paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6}}>
           <LabelTextInputRef
-            label={Geti18Name('PartB.SearchQueryLabel')}
-            value={this.state.data.searchQuery}
-            onChangeText={searchQuery => this.updateStateData({searchQuery})}
+            label="Search Complaint / Phone / Name"
+            value={searchQuery}
+            onChangeText={val => this.updateStateData({searchQuery: val})}
+            onSubmitEditing={this.runSearch}
           />
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{flexDirection: 'row', alignItems: 'center', marginTop: 4}}>
             <TouchableOpacityButton
               style={{
                 flex: 1,
                 backgroundColor: ColorTheme.AUTH_BLUE,
                 height: 36,
+                marginVertical: 2,
               }}
+              inProgress={this.state.inProgress}
+              disabled={this.state.inProgress}
               textStyle={{fontSize: 13}}
               text={Geti18Name('Search')}
               onPress={this.runSearch}
             />
+            {!!searchQuery && (
+              <TouchableOpacity
+                onPress={() => {
+                  this.updateStateData({searchQuery: ''});
+                  this.setState({inProgress: true});
+                  this.loadData().then(() => this.setState({inProgress: false}));
+                }}
+                style={{
+                  marginLeft: 8,
+                  paddingHorizontal: 10,
+                  height: 36,
+                  justifyContent: 'center',
+                  borderWidth: 1,
+                  borderColor: ColorTheme.GRAY_DARK,
+                  borderRadius: 6,
+                }}>
+                <Text
+                  style={{
+                    color: ColorTheme.GRAY_DARK,
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                  }}>
+                  Clear
+                </Text>
+              </TouchableOpacity>
+            )}
             {canBulkUpdate && results.length > 0 && (
               <TouchableOpacity
                 onPress={this.toggleSelectAll}
@@ -386,51 +423,80 @@ export class OfficerSearchBulkScreen extends BaseScreenComponent<screenDataModel
         />
 
         {canBulkUpdate && (
-          <ShadowView style={{padding: 10, margin: 10}}>
-            <Text type="B" style={{color: ColorTheme.AUTH_BLUE}}>
-              Bulk Action ({selectedIds.length} Selected)
-            </Text>
-            <Picker
-              labelText="Target Status"
-              addEmptyOption={false}
-              selectedValue={targetStatus}
-              options={[
-                {label: 'IN_PROGRESS', val: 'IN_PROGRESS'},
-                {label: 'RESOLVED', val: 'RESOLVED'},
-                {label: 'VERIFIED', val: 'VERIFIED'},
-                {label: 'CLOSED', val: 'CLOSED'},
-              ]}
-              labelKey="label"
-              valueKey="val"
-              onValueChange={(val: any) =>
-                this.updateStateData({targetStatus: String(val)})
-              }
-            />
-            <LabelTextInputRef
-              label="Mandatory Remark"
-              value={remarks}
-              onChangeText={val => this.updateStateData({remarks: val})}
-            />
-            <TouchableOpacityButton
-              disabled={this.state.inProgress}
-              inProgress={this.state.inProgress}
-              style={{backgroundColor: ColorTheme.AUTH_BLUE, width: '100%'}}
-              text={`${Geti18Name('PartB.ExecuteBulkAction')} (${selectedIds.length})`}
-              onPress={this.executeBulk}
-            />
-            {lastSummary && (
+          <ShadowView style={{padding: 10, marginHorizontal: 10, marginBottom: 10}}>
+            <TouchableOpacity
+              onPress={() => this.updateStateData({bulkExpanded: !isBulkOpen})}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}>
+              <Text type="B" style={{color: ColorTheme.AUTH_BLUE}}>
+                Bulk Action ({selectedIds.length} Selected)
+              </Text>
+              <Text
+                style={{
+                  color: ColorTheme.AUTH_BLUE,
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                }}>
+                {isBulkOpen ? 'Hide ▾' : 'Expand ▸'}
+              </Text>
+            </TouchableOpacity>
+            {isBulkOpen && (
               <View style={{marginTop: 6}}>
-                <Text style={{fontSize: 12, color: ColorTheme.BLACK}}>
-                  Last Batch — Updated: {lastSummary.updated} | Skipped:{' '}
-                  {lastSummary.skipped} | Failed: {lastSummary.failed}
-                </Text>
-                {nonUpdatedItems.slice(0, 5).map((r, idx) => (
-                  <Text
-                    key={idx}
-                    style={{fontSize: 11, color: ColorTheme.RED}}>
-                    • {r.ccccomplaintid}: {r.outcome} — {r.reason}
-                  </Text>
-                ))}
+                <Picker
+                  labelText="Target Status"
+                  addEmptyOption={false}
+                  selectedValue={targetStatus}
+                  options={[
+                    {label: 'IN_PROGRESS', val: 'IN_PROGRESS'},
+                    {label: 'RESOLVED', val: 'RESOLVED'},
+                    {label: 'VERIFIED', val: 'VERIFIED'},
+                    {label: 'CLOSED', val: 'CLOSED'},
+                  ]}
+                  labelKey="label"
+                  valueKey="val"
+                  onValueChange={(val: any) =>
+                    this.updateStateData({targetStatus: String(val)})
+                  }
+                />
+                <LabelTextInputRef
+                  label="Mandatory Remark"
+                  value={remarks}
+                  onChangeText={val => this.updateStateData({remarks: val})}
+                />
+                <TouchableOpacityButton
+                  disabled={this.state.inProgress || selectedIds.length === 0}
+                  inProgress={this.state.inProgress}
+                  style={{
+                    backgroundColor:
+                      selectedIds.length === 0
+                        ? ColorTheme.GRAY_DARK
+                        : ColorTheme.AUTH_BLUE,
+                    width: '100%',
+                    height: 38,
+                    marginVertical: 6,
+                  }}
+                  textStyle={{fontSize: 14}}
+                  text={`${Geti18Name('PartB.ExecuteBulkAction')} (${selectedIds.length})`}
+                  onPress={this.executeBulk}
+                />
+                {lastSummary && (
+                  <View style={{marginTop: 4}}>
+                    <Text style={{fontSize: 12, color: ColorTheme.BLACK}}>
+                      Last Batch — Updated: {lastSummary.updated} | Skipped:{' '}
+                      {lastSummary.skipped} | Failed: {lastSummary.failed}
+                    </Text>
+                    {nonUpdatedItems.slice(0, 5).map((r, idx) => (
+                      <Text
+                        key={idx}
+                        style={{fontSize: 11, color: ColorTheme.RED}}>
+                        • {r.ccccomplaintid}: {r.outcome} — {r.reason}
+                      </Text>
+                    ))}
+                  </View>
+                )}
               </View>
             )}
           </ShadowView>

@@ -1,6 +1,5 @@
 import React from 'react';
-import {Alert, Platform, SafeAreaView, ScrollView} from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import {Alert, SafeAreaView, ScrollView} from 'react-native';
 import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
 import UserContext from '../../../../../context/UserContext';
 import {ScreenDataModel} from '../../../../../core/models/BaseScreenModel';
@@ -21,6 +20,7 @@ import {LabelTextInputRef} from '../../../../../core/theme/LabelTextInput';
 import {GetEmployeeStackOptions} from '../../../../../navigation/NavigationUtilityFunctions';
 import {Geti18Name} from '../../../../../i18n/i18n';
 import {
+  getCurrentPositionWithFallback,
   isInsideMescomArea,
   requestLocationPermission,
 } from '../../../../../core/utility/Utilities';
@@ -91,6 +91,11 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
   }
 
   private loadSubCategories(catId: number) {
+    if (!catId) {
+      this.subcategoryItems = [];
+      this.updateStateData({categoryId: undefined, subCategoryId: undefined});
+      return Promise.resolve();
+    }
     return this.complaintService
       .getComplaintSubCategories(catId)
       .then((res: any) => {
@@ -120,29 +125,29 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
       );
       return;
     }
-    Geolocation.getCurrentPosition(
-      pos => {
-        const {latitude, longitude} = pos.coords;
-        if (!isInsideMescomArea(latitude, longitude)) {
-          Alert.alert(
-            Geti18Name('Note'),
-            'Current GPS appears outside MESCOM area. Please verify the pin.',
-          );
-        }
-        this.updateStateData({
-          latitude: Number(latitude.toFixed(6)),
-          longitude: Number(longitude.toFixed(6)),
-          locationSource: 'DEVICE_GPS',
-        });
-      },
-      err => {
+    this.setState({inProgress: true});
+    try {
+      const {latitude, longitude} = await getCurrentPositionWithFallback();
+      this.setState({inProgress: false});
+      if (!isInsideMescomArea(latitude, longitude)) {
         Alert.alert(
-          'GPS Unavailable',
-          err?.message || 'Unable to get device location.',
+          Geti18Name('Note'),
+          'Current GPS appears outside MESCOM area. Please verify the pin.',
         );
-      },
-      {enableHighAccuracy: true, timeout: 15000, maximumAge: 1000},
-    );
+      }
+      this.updateStateData({
+        latitude: Number(latitude.toFixed(6)),
+        longitude: Number(longitude.toFixed(6)),
+        locationSource: 'DEVICE_GPS',
+      });
+    } catch (err: any) {
+      this.setState({inProgress: false});
+      Alert.alert(
+        'GPS Unavailable',
+        (err?.message || 'Unable to get device location.') +
+          ' Make sure phone Location (GPS) is turned ON, or tap the map to place the pin.',
+      );
+    }
   };
 
   private fetchConsumerAndGps = () => {
@@ -162,6 +167,13 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
       this.setState({inProgress: false});
       const details = accRes?.AccountDetails?.[0] || accRes?.accountDetails?.[0];
       const gps = gpsRes?.gps;
+      if (!details && !gps?.latitude) {
+        Alert.alert(
+          Geti18Name('Note'),
+          'No stored consumer details or bulk GPS found for this Account ID. Please enter details manually.',
+        );
+        return;
+      }
       this.updateStateData({
         consumerName: details?.name || this.state.data.consumerName,
         rrNumber: details?.rrnumber || gps?.rrnumber || this.state.data.rrNumber,
@@ -214,9 +226,9 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
       return;
     }
 
-    const staffMobile =
-      this.context.user?.CustomerData?.phoneno?.toString() || '';
-    const emp = this.context.user?.employeeData || {};
+    const u: any = this.context.user || {};
+    const staffMobile = u?.CustomerData?.phoneno?.toString() || '';
+    const emp = u?.employeeData || {};
 
     this.setState({inProgress: true});
     this.partBService
@@ -235,8 +247,8 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
         longitude: String(longitude),
         location_source: locationSource,
         manual_address: address,
-        subdivision_code: emp.PGRSCode || '',
-        section_code: emp.OfficeName || '',
+        subdivision_code: emp.PGRSCode || u?.PGRSCode || '',
+        section_code: emp.OfficeName || u?.OfficeName || '',
       })
       .then((res: any) => {
         this.setState({inProgress: false});
@@ -330,10 +342,13 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
               onChangeText={accountId => this.updateStateData({accountId})}
             />
             <TouchableOpacityButton
+              disabled={this.state.inProgress}
+              inProgress={this.state.inProgress}
               style={{
                 backgroundColor: ColorTheme.AUTH_BLUE,
                 height: 36,
                 width: '100%',
+                marginVertical: 6,
               }}
               textStyle={{fontSize: 13}}
               text="Fetch Consumer & Stored Bulk GPS"
@@ -370,6 +385,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
           <ShadowView style={{padding: 10, marginBottom: 10}}>
             <Picker
               labelText={Geti18Name('Category')}
+              addEmptyOption={false}
               selectedValue={this.state.data.categoryId}
               options={this.categoryItems}
               labelKey="complaintcat_desc"
@@ -378,6 +394,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
             />
             <Picker
               labelText={Geti18Name('Subcategory')}
+              addEmptyOption={false}
               selectedValue={this.state.data.subCategoryId}
               options={this.subcategoryItems}
               labelKey="complaintsubcat_name"
@@ -388,6 +405,7 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
             />
             <Picker
               labelText="Priority"
+              addEmptyOption={false}
               selectedValue={priorityLevel}
               options={[
                 {label: 'HIGH (4h SLA)', val: 'HIGH'},
@@ -402,21 +420,37 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
             />
           </ShadowView>
 
-          <ShadowView style={{padding: 8, marginBottom: 10}}>
+          <ShadowView style={{padding: 12, marginBottom: 12}}>
             <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 alignItems: 'center',
               }}>
-              <Text type="B" style={{color: ColorTheme.AUTH_BLUE, fontSize: 12}}>
+              <Text
+                type="B"
+                style={{
+                  color: ColorTheme.AUTH_BLUE,
+                  fontSize: 12,
+                  flex: 1,
+                  marginRight: 8,
+                }}>
                 {Geti18Name('PartB.ConsumerGpsPreview')} ({locationSource})
               </Text>
-              <TouchableOpacity onPress={this.onUseCurrentGps}>
+              <TouchableOpacity
+                disabled={this.state.inProgress}
+                onPress={this.onUseCurrentGps}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 5,
+                  borderRadius: 6,
+                  borderWidth: 1,
+                  borderColor: ColorTheme.AUTH_BLUE,
+                }}>
                 <Text
                   style={{
-                    color: ColorTheme.BLUE,
-                    fontSize: 12,
+                    color: ColorTheme.AUTH_BLUE,
+                    fontSize: 11,
                     fontWeight: 'bold',
                   }}>
                   {Geti18Name('PartB.UseCurrentGps')}
@@ -425,10 +459,10 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
             </View>
             <View
               style={{
-                height: 140,
+                height: 150,
                 borderRadius: 6,
                 overflow: 'hidden',
-                marginTop: 6,
+                marginTop: 8,
               }}>
               <MapView
                 provider={PROVIDER_GOOGLE}
@@ -438,6 +472,16 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
                   longitude,
                   latitudeDelta: 0.01,
                   longitudeDelta: 0.01,
+                }}
+                onPress={e => {
+                  const c = e.nativeEvent?.coordinate;
+                  if (c) {
+                    this.updateStateData({
+                      latitude: Number(c.latitude.toFixed(6)),
+                      longitude: Number(c.longitude.toFixed(6)),
+                      locationSource: 'CONSUMER_MAP_PIN',
+                    });
+                  }
                 }}>
                 <Marker
                   draggable
@@ -446,8 +490,8 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
                     const c = e.nativeEvent?.coordinate;
                     if (c) {
                       this.updateStateData({
-                        latitude: c.latitude,
-                        longitude: c.longitude,
+                        latitude: Number(c.latitude.toFixed(6)),
+                        longitude: Number(c.longitude.toFixed(6)),
                         locationSource: 'CONSUMER_MAP_PIN',
                       });
                     }
@@ -455,6 +499,9 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
                 />
               </MapView>
             </View>
+            <Text style={{fontSize: 11, color: ColorTheme.GRAY_DARK, marginTop: 4}}>
+              Pin: {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)} (Tap map or drag pin)
+            </Text>
             <LabelTextInputRef
               label={Geti18Name('Complaints_Screen.Description')}
               multiline
@@ -466,7 +513,13 @@ export class ServiceStationRegisterScreen extends BaseScreenComponentOnMount<scr
           <TouchableOpacityButton
             disabled={this.state.inProgress}
             inProgress={this.state.inProgress}
-            style={{backgroundColor: ColorTheme.AUTH_BLUE, width: '100%'}}
+            style={{
+              backgroundColor: ColorTheme.AUTH_BLUE,
+              width: '100%',
+              height: 44,
+              marginVertical: 6,
+            }}
+            textStyle={{fontSize: 15, fontWeight: 'bold'}}
             text={Geti18Name('PartB.RegisterPushSampark')}
             onPress={this.onSubmit}
           />

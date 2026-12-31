@@ -545,7 +545,7 @@ export function Picker(props: PickerProps) {
           <DefaultPicker
             style={{
               height: Platform.OS === 'android' ? 48 : pickerHeight,
-              color: ColorTheme.BLACK,
+              color: text,
               width: '100%',
             }}
             dropdownIconColor={ColorTheme.AUTH_BLUE}
@@ -555,7 +555,7 @@ export function Picker(props: PickerProps) {
             itemStyle={{
               height: pickerHeight,
               width: '100%',
-              color: ColorTheme.BLACK,
+              color: text,
             }}
           >
             {getPickerOptions(

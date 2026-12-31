@@ -5,6 +5,7 @@ export const Styles = StyleSheet.create({
         flex: 1,
         flexDirection: "column",
         alignItems: "center",
+        paddingTop: 16,
     },
 
     labelContainer: {

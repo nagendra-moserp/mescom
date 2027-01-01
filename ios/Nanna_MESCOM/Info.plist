@@ -49,6 +49,8 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Nanna MESCOM uses your location to pinpoint complaint coordinates and validate on-site field check-ins.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Nanna MESCOM uses your camera to capture fault and resolution proof photos for complaints.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Nanna MESCOM accesses your photo library to upload images for complaints and feedback.</string>
 	<key>UIAppFonts</key>
